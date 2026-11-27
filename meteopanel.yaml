@@ -2,14 +2,6 @@
 # and LVGL to build a full weather dashboard with OpenWeatherMap
 # on the CrowPanel 5.79" E-Paper display.
 
-# This example demonstrates how to use custom components
-# and LVGL to build a full weather dashboard with OpenWeatherMap
-# on the CrowPanel 5.79" E-Paper display.
-
-# This example demonstrates how to use custom components
-# and LVGL to build a full weather dashboard with OpenWeatherMap
-# on the CrowPanel 5.79" E-Paper display.
-
 substitutions:
   owm_api_key: !secret owm_api_key
   owm_lat: !secret owm_lat
