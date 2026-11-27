@@ -2,24 +2,29 @@
 # and LVGL to build a full weather dashboard with OpenWeatherMap
 # on the CrowPanel 5.79" E-Paper display.
 
+# This example demonstrates how to use custom components
+# and LVGL to build a full weather dashboard with OpenWeatherMap
+# on the CrowPanel 5.79" E-Paper display.
+
 substitutions:
   owm_api_key: !secret owm_api_key
   owm_lat: !secret owm_lat
   owm_lon: !secret owm_lon
+  city_name: "Courbevoie"
+  mdi_host: "raw.githubusercontent.com"
+  mdi_repo: "Templarian/MaterialDesign-Webfont"
+  mdi_file: "v7.4.47/fonts/materialdesignicons-webfont.ttf"
+  owm_host: "api.openweathermap.org"
+  owm_path: "/data/3.0/onecall"
 
 esphome:
   name: crowpanel_epaper
   friendly_name: "CrowPanel 5.79 E-Paper"
   on_boot:
-    - priority: 600
+    - priority: 800
       then:
         - switch.turn_on: epd_power
         - delay: 500ms
-    # Fetch weather after WiFi is connected
-    - priority: -10
-      then:
-        - delay: 5s
-        - script.execute: fetch_weather
 
 external_components:
   - source: github://ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2@main
@@ -48,6 +53,10 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  on_connect:
+    then:
+      - delay: 2s
+      - script.execute: fetch_weather
   ap:
     ssid: "CrowPanel Fallback"
     password: "crowpanel123"
@@ -56,9 +65,10 @@ captive_portal:
 
 http_request:
   id: http_client
-  timeout: 10s
+  timeout: 15s
+  buffer_size_rx: 4096
+  verify_ssl: false
 
-# --- Globals for OWM weather data ---
 globals:
   - id: cur_temp
     type: float
@@ -87,6 +97,9 @@ globals:
   - id: fc_hours
     type: int[6]
     initial_value: "{0,0,0,0,0,0}"
+  - id: alert_event
+    type: std::string
+    initial_value: '""'
   - id: weather_valid
     type: bool
     initial_value: "false"
@@ -97,7 +110,6 @@ globals:
     type: int
     initial_value: "-1"
 
-# --- Hardware ---
 switch:
   - platform: gpio
     pin: 7
@@ -174,7 +186,7 @@ text_sensor:
 time:
   - platform: sntp
     id: sntp_time
-    timezone: "Europe/Brussels"
+    timezone: "Europe/Paris"
     on_time:
       - seconds: 0
         minutes: 0
@@ -183,7 +195,6 @@ time:
           - lambda: 'id(epd).force_full_update();'
           - component.update: epd
 
-# --- Fonts: all 1-bit for crisp e-paper ---
 font:
   - file: "gfonts://Roboto"
     id: font_title
@@ -212,67 +223,67 @@ font:
     size: 14
     bpp: 1
     glyphs: "0123456789: "
-  # Big weather icon (current conditions)
   - file:
       type: web
-      url: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+      url: "https://${mdi_host}/${mdi_repo}/${mdi_file}"
     id: icon_big
     size: 56
     bpp: 1
     glyphs:
-      - "\U000F0599"  # sunny
-      - "\U000F0594"  # night
-      - "\U000F0590"  # cloudy
-      - "\U000F0595"  # partly
-      - "\U000F0596"  # pouring
-      - "\U000F0597"  # rainy
-      - "\U000F0598"  # snowy
-      - "\U000F0591"  # fog
-      - "\U000F0593"  # lightning
-      - "\U000F067E"  # lightning_rain
-      - "\U000F0592"  # hail
-      - "\U000F059D"  # windy
-      - "\U000F067F"  # snowy_rainy
-  # Small weather icons (forecast timeline)
+      - "\U000F0599"
+      - "\U000F0594"
+      - "\U000F0590"
+      - "\U000F0595"
+      - "\U000F0596"
+      - "\U000F0597"
+      - "\U000F0598"
+      - "\U000F0591"
+      - "\U000F0593"
+      - "\U000F067E"
+      - "\U000F0592"
+      - "\U000F059D"
+      - "\U000F067F"
   - file:
       type: web
-      url: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+      url: "https://${mdi_host}/${mdi_repo}/${mdi_file}"
     id: icon_sm
     size: 28
     bpp: 1
     glyphs:
-      - "\U000F0599"  # sunny
-      - "\U000F0594"  # night
-      - "\U000F0590"  # cloudy
-      - "\U000F0595"  # partly
-      - "\U000F0596"  # pouring
-      - "\U000F0597"  # rainy
-      - "\U000F0598"  # snowy
-      - "\U000F0591"  # fog
-      - "\U000F0593"  # lightning
-      - "\U000F067E"  # lightning_rain
-      - "\U000F0592"  # hail
-      - "\U000F059D"  # windy
-      - "\U000F067F"  # snowy_rainy
+      - "\U000F0599"
+      - "\U000F0594"
+      - "\U000F0590"
+      - "\U000F0595"
+      - "\U000F0596"
+      - "\U000F0597"
+      - "\U000F0598"
+      - "\U000F0591"
+      - "\U000F0593"
+      - "\U000F067E"
+      - "\U000F0592"
+      - "\U000F059D"
+      - "\U000F067F"
 
-# --- E-Paper display ---
 display:
   - platform: crowpanel_epaper
     id: epd
-    model: "5.79in"
+    model: "4.20in-v1.2"
     cs_pin: 45
     dc_pin: 46
     reset_pin: 47
-    busy_pin: 48
+    busy_pin:
+      number: 48
+      mode:
+        input: true
+        pulldown: true
     clk_pin: 12
     mosi_pin: 11
     rotation: 0
-    full_update_every: 9999
-    invert_colors: true
+    full_update_every: 10
+    invert_colors: false
     auto_clear_enabled: false
     update_interval: never
 
-# --- LVGL UI ---
 lvgl:
   displays: epd
   buffer_size: 25%
@@ -287,12 +298,10 @@ lvgl:
     component.update: epd
 
   pages:
-    # ===== PAGE 1: Weather Dashboard =====
     - id: page_weather
       bg_color: 0xFFFFFF
       scrollbar_mode: "OFF"
       widgets:
-        # ---- TOP BAR ----
         - obj:
             x: 0
             y: 0
@@ -309,7 +318,7 @@ lvgl:
                   text_color: 0xFFFFFF
                   text_font: font_title
                   id: lbl_topbar_left
-                  text: "Brussels"
+                  text: "${city_name}"
               - label:
                   align: RIGHT_MID
                   text_color: 0xFFFFFF
@@ -317,12 +326,11 @@ lvgl:
                   id: lbl_topbar_time
                   text: "--:--"
 
-        # ---- LEFT: Current weather ----
         - obj:
             x: 0
             y: 40
             width: 220
-            height: 232
+            height: 210
             bg_color: 0xFFFFFF
             bg_opa: COVER
             border_width: 0
@@ -351,22 +359,20 @@ lvgl:
                   text_color: 0x000000
                   text: "-- km/h  --%"
 
-        # ---- VERTICAL DIVIDER ----
         - obj:
             x: 222
             y: 48
             width: 2
-            height: 210
+            height: 196
             bg_color: 0x000000
             bg_opa: COVER
 
-        # ---- RIGHT: Forecast Timeline (6 slots) ----
         # Slot 0
         - obj:
             x: 228
             y: 46
             width: 92
-            height: 220
+            height: 204
             bg_opa: TRANSP
             border_width: 0
             layout:
@@ -401,7 +407,7 @@ lvgl:
             x: 322
             y: 46
             width: 92
-            height: 220
+            height: 204
             bg_opa: TRANSP
             border_width: 0
             layout:
@@ -436,7 +442,7 @@ lvgl:
             x: 416
             y: 46
             width: 92
-            height: 220
+            height: 204
             bg_opa: TRANSP
             border_width: 0
             layout:
@@ -471,7 +477,7 @@ lvgl:
             x: 510
             y: 46
             width: 92
-            height: 220
+            height: 204
             bg_opa: TRANSP
             border_width: 0
             layout:
@@ -506,7 +512,7 @@ lvgl:
             x: 604
             y: 46
             width: 92
-            height: 220
+            height: 204
             bg_opa: TRANSP
             border_width: 0
             layout:
@@ -541,7 +547,7 @@ lvgl:
             x: 698
             y: 46
             width: 92
-            height: 220
+            height: 204
             bg_opa: TRANSP
             border_width: 0
             layout:
@@ -572,16 +578,22 @@ lvgl:
                   text_color: 0x000000
                   text: "--%"
 
-        # ---- BOTTOM-RIGHT: last updated ----
+        - label:
+            id: lbl_alert
+            text_font: font_small
+            text_color: 0x000000
+            x: 12
+            y: 254
+            text: ""
+
         - label:
             id: lbl_last_update
             text_font: font_small
             text_color: 0x000000
             x: 660
-            y: 258
+            y: 254
             text: ""
 
-    # ===== PAGE 2: Clock =====
     - id: page_clock
       bg_color: 0xFFFFFF
       scrollbar_mode: "OFF"
@@ -601,74 +613,63 @@ lvgl:
             text: "MENU/BACK: pages | PRESS: refresh"
             group: ui_group
 
-# =====================================================================
-# Intervals: weather fetch + UI update
-# =====================================================================
-# --- Script to fetch weather (reusable) ---
 script:
   - id: fetch_weather
     then:
-      - http_request.get:
-          url: !lambda |-
-            return "http://api.openweathermap.org/data/2.5/weather?lat=" + std::string("${owm_lat}") + "&lon=" + std::string("${owm_lon}") + "&appid=" + std::string("${owm_api_key}") + "&units=metric";
-          capture_response: true
-          max_response_buffer_size: 2048
-          on_response:
-            then:
-              - lambda: |-
-                  if (response->status_code == 200) {
-                    json::parse_json(body, [](JsonObject root) -> bool {
-                      id(cur_temp) = root["main"]["temp"].as<float>();
-                      id(cur_humidity) = root["main"]["humidity"].as<int>();
-                      id(cur_wind) = root["wind"]["speed"].as<float>() * 3.6f;
-                      id(cur_code) = root["weather"][0]["id"].as<int>();
-                      std::string ico = root["weather"][0]["icon"].as<std::string>();
-                      id(cur_is_night) = (ico.find('n') != std::string::npos);
-                      id(weather_valid) = true;
-                      auto t = id(sntp_time).now();
-                      if (t.is_valid()) { id(last_update_hour) = t.hour; id(last_update_min) = t.minute; }
-                      ESP_LOGI("owm", "Current: %.1fC code=%d hum=%d wind=%.0f",
-                               id(cur_temp), id(cur_code), id(cur_humidity), id(cur_wind));
-                      return true;
-                    });
-                  } else {
-                    ESP_LOGW("owm", "Current weather HTTP %d", response->status_code);
-                  }
-      - delay: 2s
-      - http_request.get:
-          url: !lambda |-
-            return "http://api.openweathermap.org/data/2.5/forecast?lat=" + std::string("${owm_lat}") + "&lon=" + std::string("${owm_lon}") + "&appid=" + std::string("${owm_api_key}") + "&units=metric&cnt=6";
-          capture_response: true
-          max_response_buffer_size: 8192
-          on_response:
-            then:
-              - lambda: |-
-                  if (response->status_code == 200) {
-                    json::parse_json(body, [](JsonObject root) -> bool {
-                      auto list = root["list"];
-                      for (int i = 0; i < 6; i++) {
-                        id(fc_temps)[i] = list[i]["main"]["temp"].as<float>();
-                        id(fc_codes)[i] = list[i]["weather"][0]["id"].as<int>();
-                        id(fc_pops)[i] = (int)(list[i]["pop"].as<float>() * 100.0f);
-                        time_t ts = list[i]["dt"].as<long>();
-                        struct tm *tm_info = localtime(&ts);
-                        id(fc_hours)[i] = tm_info->tm_hour;
-                      }
-                      ESP_LOGI("owm", "Forecast loaded: +3h=%.0f +6h=%.0f +9h=%.0f",
-                               id(fc_temps)[0], id(fc_temps)[1], id(fc_temps)[2]);
-                      return true;
-                    });
-                  } else {
-                    ESP_LOGW("owm", "Forecast HTTP %d", response->status_code);
-                  }
+      - if:
+          condition:
+            wifi.connected:
+          then:
+            - logger.log: "WiFi OK -> Demarrage requete OWM..."
+            - http_request.get:
+                url: !lambda |-
+                  return "http://${owm_host}${owm_path}?lat=${owm_lat}&lon=${owm_lon}&appid=${owm_api_key}&units=metric&exclude=minutely,daily,alerts";
+                capture_response: true
+                max_response_buffer_size: 16384
+                on_response:
+                  then:
+                    - lambda: |-
+                        ESP_LOGI("owm", "HTTP status: %d, body len: %d", response->status_code, body.length());
+                        if (response->status_code == 200) {
+                          json::parse_json(body, [](JsonObject root) -> bool {
+                            auto current = root["current"];
+                            id(cur_temp) = current["temp"].as<float>();
+                            id(cur_humidity) = current["humidity"].as<int>();
+                            id(cur_wind) = current["wind_speed"].as<float>() * 3.6f;
+                            id(cur_code) = current["weather"]["id"].as<int>();
+                            std::string ico = current["weather"]["icon"].as<std::string>();
+                            id(cur_is_night) = (ico.find('n') != std::string::npos);
+
+                            auto hourly = root["hourly"];
+                            for (int i = 0; i < 6; i++) {
+                              int idx = i + 1;
+                              id(fc_temps)[i] = hourly[idx]["temp"].as<float>();
+                              id(fc_codes)[i] = hourly[idx]["weather"]["id"].as<int>();
+                              id(fc_pops)[i] = (int)(hourly[idx]["pop"].as<float>() * 100.0f);
+                              time_t ts = hourly[idx]["dt"].as<long>();
+                              struct tm *tm_info = localtime(&ts);
+                              id(fc_hours)[i] = tm_info->tm_hour;
+                            }
+
+                            id(weather_valid) = true;
+                            auto t = id(sntp_time).now();
+                            if (t.is_valid()) {
+                              id(last_update_hour) = t.hour;
+                              id(last_update_min) = t.minute;
+                            }
+                            ESP_LOGI("owm", "OneCall 3.0 OK: %.1fC code=%d", id(cur_temp), id(cur_code));
+                            return true;
+                          });
+                        }
+          else:
+            - logger.log: "WiFi pas encore connecte, attente..."
+
 
 interval:
-  # ---- Fetch weather every 2 min (debug, change to 10min for prod) ----
-  - interval: 2min
+  - interval: 10min
     then:
       - script.execute: fetch_weather
 
-  # ---- Update LVGL every 10s ----
   - interval: 10s
     then:
       - lvgl.label.update:
@@ -716,10 +717,15 @@ interval:
             snprintf(buf, sizeof(buf), "%.0f km/h  %d%%", id(cur_wind), id(cur_humidity));
             return std::string(buf);
       - lvgl.label.update:
+          id: lbl_alert
+          text: !lambda |-
+            if (id(alert_event).empty()) return std::string("");
+            return "ALERT: " + id(alert_event);
+      - lvgl.label.update:
           id: lbl_last_update
           text: !lambda |-
             if (id(last_update_hour) < 0) return std::string("");
-            char buf[16];
+            char buf[24];
             snprintf(buf, sizeof(buf), "updated %02d:%02d", id(last_update_hour), id(last_update_min));
             return std::string(buf);
       - lvgl.label.update:
@@ -890,3 +896,4 @@ interval:
           text: !lambda |-
             if (!id(weather_valid)) return std::string("--%");
             char buf[8]; snprintf(buf, sizeof(buf), "%d%%", id(fc_pops)[5]); return std::string(buf);
+
