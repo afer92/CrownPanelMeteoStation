@@ -6,6 +6,10 @@
 # and LVGL to build a full weather dashboard with OpenWeatherMap
 # on the CrowPanel 5.79" E-Paper display.
 
+# This example demonstrates how to use custom components
+# and LVGL to build a full weather dashboard with OpenWeatherMap
+# on the CrowPanel 5.79" E-Paper display.
+
 substitutions:
   owm_api_key: !secret owm_api_key
   owm_lat: !secret owm_lat
@@ -86,17 +90,17 @@ globals:
     type: bool
     initial_value: "false"
   - id: fc_temps
-    type: float[6]
-    initial_value: "{0,0,0,0,0,0}"
+    type: float[4]
+    initial_value: "{0,0,0,0}"
   - id: fc_codes
-    type: int[6]
-    initial_value: "{0,0,0,0,0,0}"
+    type: int[4]
+    initial_value: "{0,0,0,0}"
   - id: fc_pops
-    type: int[6]
-    initial_value: "{0,0,0,0,0,0}"
+    type: int[4]
+    initial_value: "{0,0,0,0}"
   - id: fc_hours
-    type: int[6]
-    initial_value: "{0,0,0,0,0,0}"
+    type: int[4]
+    initial_value: "{0,0,0,0}"
   - id: alert_event
     type: std::string
     initial_value: '""'
@@ -196,21 +200,21 @@ time:
           - component.update: epd
 
 font:
-  - file: "gfonts://Roboto"
+  - file: "gfonts://Roboto@700"
     id: font_title
-    size: 22
+    size: 20
     bpp: 1
-  - file: "gfonts://Roboto"
+  - file: "gfonts://Roboto@500"
     id: font_body
     size: 18
     bpp: 1
   - file: "gfonts://Roboto"
     id: font_small
-    size: 14
+    size: 13
     bpp: 1
   - file: "gfonts://Roboto@700"
     id: font_temp_big
-    size: 72
+    size: 74
     bpp: 1
     glyphs: "0123456789.-:° "
   - file: "gfonts://Roboto@700"
@@ -218,16 +222,11 @@ font:
     size: 22
     bpp: 1
     glyphs: "0123456789.-° "
-  - file: "gfonts://Roboto"
-    id: font_time_sm
-    size: 14
-    bpp: 1
-    glyphs: "0123456789: "
   - file:
       type: web
       url: "https://${mdi_host}/${mdi_repo}/${mdi_file}"
     id: icon_big
-    size: 56
+    size: 76
     bpp: 1
     glyphs:
       - "\U000F0599"
@@ -247,7 +246,7 @@ font:
       type: web
       url: "https://${mdi_host}/${mdi_repo}/${mdi_file}"
     id: icon_sm
-    size: 28
+    size: 32
     bpp: 1
     glyphs:
       - "\U000F0599"
@@ -302,15 +301,16 @@ lvgl:
       bg_color: 0xFFFFFF
       scrollbar_mode: "OFF"
       widgets:
+        # Barre supérieure noire (400px de large)
         - obj:
             x: 0
             y: 0
-            width: 792
-            height: 38
+            width: 400
+            height: 36
             bg_color: 0x000000
             bg_opa: COVER
-            pad_left: 12
-            pad_right: 12
+            pad_left: 10
+            pad_right: 10
             scrollbar_mode: "OFF"
             widgets:
               - label:
@@ -322,57 +322,77 @@ lvgl:
               - label:
                   align: RIGHT_MID
                   text_color: 0xFFFFFF
-                  text_font: font_body
+                  text_font: font_title
                   id: lbl_topbar_time
                   text: "--:--"
 
+        # Météo actuelle : Icône à gauche, Température au centre, Vent/Humidité à droite
+        - label:
+            id: lbl_cur_icon
+            x: 22
+            y: 56
+            text_font: icon_big
+            text_color: 0x000000
+            text: "\U000F0595"
+        - label:
+            id: lbl_cur_temp
+            x: 132
+            y: 56
+            text_font: font_temp_big
+            text_color: 0x000000
+            text: "--°"
+        - label:
+            id: lbl_cur_wind
+            x: 282
+            y: 72
+            text_font: font_body
+            text_color: 0x000000
+            text: "-- km/h"
+        - label:
+            id: lbl_cur_hum
+            x: 282
+            y: 104
+            text_font: font_body
+            text_color: 0x000000
+            text: "--%"
+
+        # Ligne de séparation horizontale
         - obj:
             x: 0
-            y: 40
-            width: 220
-            height: 210
-            bg_color: 0xFFFFFF
-            bg_opa: COVER
-            border_width: 0
-            pad_top: 8
-            scrollbar_mode: "OFF"
-            layout:
-              type: FLEX
-              flex_flow: COLUMN
-              flex_align_main: START
-              flex_align_cross: CENTER
-              pad_row: 2
-            widgets:
-              - label:
-                  id: lbl_cur_icon
-                  text_font: icon_big
-                  text_color: 0x000000
-                  text: "\U000F0590"
-              - label:
-                  id: lbl_cur_temp
-                  text_font: font_temp_big
-                  text_color: 0x000000
-                  text: "--°"
-              - label:
-                  id: lbl_cur_detail
-                  text_font: font_small
-                  text_color: 0x000000
-                  text: "-- km/h  --%"
-
-        - obj:
-            x: 222
-            y: 48
-            width: 2
-            height: 196
+            y: 166
+            width: 400
+            height: 2
             bg_color: 0x000000
             bg_opa: COVER
 
-        # Slot 0
+        # 3 séparateurs verticaux entre les 4 colonnes
         - obj:
-            x: 228
-            y: 46
-            width: 92
-            height: 204
+            x: 99
+            y: 174
+            width: 2
+            height: 102
+            bg_color: 0x000000
+            bg_opa: COVER
+        - obj:
+            x: 199
+            y: 174
+            width: 2
+            height: 102
+            bg_color: 0x000000
+            bg_opa: COVER
+        - obj:
+            x: 299
+            y: 174
+            width: 2
+            height: 102
+            bg_color: 0x000000
+            bg_opa: COVER
+        # Colonne 0
+        - obj:
+            x: 0
+            y: 170
+            width: 98
+            height: 110
             bg_opa: TRANSP
             border_width: 0
             layout:
@@ -380,11 +400,11 @@ lvgl:
               flex_flow: COLUMN
               flex_align_main: CENTER
               flex_align_cross: CENTER
-              pad_row: 4
+              pad_row: 2
             widgets:
               - label:
                   id: lbl_fc_time_0
-                  text_font: font_time_sm
+                  text_font: font_body
                   text_color: 0x000000
                   text: "--:--"
               - label:
@@ -399,15 +419,16 @@ lvgl:
                   text: "--°"
               - label:
                   id: lbl_fc_pop_0
-                  text_font: font_small
+                  text_font: font_body
                   text_color: 0x000000
                   text: "--%"
-        # Slot 1
+
+        # Colonne 1
         - obj:
-            x: 322
-            y: 46
-            width: 92
-            height: 204
+            x: 101
+            y: 170
+            width: 98
+            height: 110
             bg_opa: TRANSP
             border_width: 0
             layout:
@@ -415,11 +436,11 @@ lvgl:
               flex_flow: COLUMN
               flex_align_main: CENTER
               flex_align_cross: CENTER
-              pad_row: 4
+              pad_row: 2
             widgets:
               - label:
                   id: lbl_fc_time_1
-                  text_font: font_time_sm
+                  text_font: font_body
                   text_color: 0x000000
                   text: "--:--"
               - label:
@@ -434,15 +455,16 @@ lvgl:
                   text: "--°"
               - label:
                   id: lbl_fc_pop_1
-                  text_font: font_small
+                  text_font: font_body
                   text_color: 0x000000
                   text: "--%"
-        # Slot 2
+
+        # Colonne 2
         - obj:
-            x: 416
-            y: 46
-            width: 92
-            height: 204
+            x: 201
+            y: 170
+            width: 98
+            height: 110
             bg_opa: TRANSP
             border_width: 0
             layout:
@@ -450,11 +472,11 @@ lvgl:
               flex_flow: COLUMN
               flex_align_main: CENTER
               flex_align_cross: CENTER
-              pad_row: 4
+              pad_row: 2
             widgets:
               - label:
                   id: lbl_fc_time_2
-                  text_font: font_time_sm
+                  text_font: font_body
                   text_color: 0x000000
                   text: "--:--"
               - label:
@@ -469,15 +491,16 @@ lvgl:
                   text: "--°"
               - label:
                   id: lbl_fc_pop_2
-                  text_font: font_small
+                  text_font: font_body
                   text_color: 0x000000
                   text: "--%"
-        # Slot 3
+
+        # Colonne 3
         - obj:
-            x: 510
-            y: 46
-            width: 92
-            height: 204
+            x: 301
+            y: 170
+            width: 98
+            height: 110
             bg_opa: TRANSP
             border_width: 0
             layout:
@@ -485,11 +508,11 @@ lvgl:
               flex_flow: COLUMN
               flex_align_main: CENTER
               flex_align_cross: CENTER
-              pad_row: 4
+              pad_row: 2
             widgets:
               - label:
                   id: lbl_fc_time_3
-                  text_font: font_time_sm
+                  text_font: font_body
                   text_color: 0x000000
                   text: "--:--"
               - label:
@@ -504,94 +527,26 @@ lvgl:
                   text: "--°"
               - label:
                   id: lbl_fc_pop_3
-                  text_font: font_small
-                  text_color: 0x000000
-                  text: "--%"
-        # Slot 4
-        - obj:
-            x: 604
-            y: 46
-            width: 92
-            height: 204
-            bg_opa: TRANSP
-            border_width: 0
-            layout:
-              type: FLEX
-              flex_flow: COLUMN
-              flex_align_main: CENTER
-              flex_align_cross: CENTER
-              pad_row: 4
-            widgets:
-              - label:
-                  id: lbl_fc_time_4
-                  text_font: font_time_sm
-                  text_color: 0x000000
-                  text: "--:--"
-              - label:
-                  id: lbl_fc_icon_4
-                  text_font: icon_sm
-                  text_color: 0x000000
-                  text: "\U000F0590"
-              - label:
-                  id: lbl_fc_temp_4
-                  text_font: font_temp_sm
-                  text_color: 0x000000
-                  text: "--°"
-              - label:
-                  id: lbl_fc_pop_4
-                  text_font: font_small
-                  text_color: 0x000000
-                  text: "--%"
-        # Slot 5
-        - obj:
-            x: 698
-            y: 46
-            width: 92
-            height: 204
-            bg_opa: TRANSP
-            border_width: 0
-            layout:
-              type: FLEX
-              flex_flow: COLUMN
-              flex_align_main: CENTER
-              flex_align_cross: CENTER
-              pad_row: 4
-            widgets:
-              - label:
-                  id: lbl_fc_time_5
-                  text_font: font_time_sm
-                  text_color: 0x000000
-                  text: "--:--"
-              - label:
-                  id: lbl_fc_icon_5
-                  text_font: icon_sm
-                  text_color: 0x000000
-                  text: "\U000F0590"
-              - label:
-                  id: lbl_fc_temp_5
-                  text_font: font_temp_sm
-                  text_color: 0x000000
-                  text: "--°"
-              - label:
-                  id: lbl_fc_pop_5
-                  text_font: font_small
+                  text_font: font_body
                   text_color: 0x000000
                   text: "--%"
 
+        # Pied de page
         - label:
             id: lbl_alert
             text_font: font_small
             text_color: 0x000000
-            x: 12
-            y: 254
+            align: BOTTOM_LEFT
+            x: 8
+            y: -2
             text: ""
-
         - label:
             id: lbl_last_update
             text_font: font_small
             text_color: 0x000000
-            x: 660
-            y: 254
+            align: BOTTOM_RIGHT
+            x: -8
+            y: -2
             text: ""
 
     - id: page_clock
@@ -600,19 +555,19 @@ lvgl:
       widgets:
         - label:
             align: CENTER
-            y: -20
+            y: -15
             id: lbl_clock_big
             text_font: font_temp_big
             text_color: 0x000000
             text: "--:--"
         - label:
             align: BOTTOM_MID
-            y: -10
+            y: -8
             text_font: font_small
             text_color: 0x000000
             text: "MENU/BACK: pages | PRESS: refresh"
             group: ui_group
-
+            
 script:
   - id: fetch_weather
     then:
@@ -636,13 +591,13 @@ script:
                             id(cur_temp) = current["temp"].as<float>();
                             id(cur_humidity) = current["humidity"].as<int>();
                             id(cur_wind) = current["wind_speed"].as<float>() * 3.6f;
-                            id(cur_code) = current["weather"]["id"].as<int>();
-                            std::string ico = current["weather"]["icon"].as<std::string>();
+                            id(cur_code) = current["weather"][0]["id"].as<int>();
+                            std::string ico = current["weather"][0]["icon"].as<std::string>();
                             id(cur_is_night) = (ico.find('n') != std::string::npos);
 
                             auto hourly = root["hourly"];
-                            for (int i = 0; i < 6; i++) {
-                              int idx = i + 1;
+                            for (int i = 0; i < 4; i++) {
+                              int idx = (i + 1) * 3;
                               id(fc_temps)[i] = hourly[idx]["temp"].as<float>();
                               id(fc_codes)[i] = hourly[idx]["weather"]["id"].as<int>();
                               id(fc_pops)[i] = (int)(hourly[idx]["pop"].as<float>() * 100.0f);
@@ -663,7 +618,6 @@ script:
                         }
           else:
             - logger.log: "WiFi pas encore connecte, attente..."
-
 
 interval:
   - interval: 10min
@@ -710,23 +664,25 @@ interval:
             snprintf(buf, sizeof(buf), "%.0f°", id(cur_temp));
             return std::string(buf);
       - lvgl.label.update:
-          id: lbl_cur_detail
+          id: lbl_cur_wind
           text: !lambda |-
-            if (!id(weather_valid)) return std::string("-- km/h  --%");
-            char buf[32];
-            snprintf(buf, sizeof(buf), "%.0f km/h  %d%%", id(cur_wind), id(cur_humidity));
+            if (!id(weather_valid)) return std::string("-- km/h");
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%.0f km/h", id(cur_wind));
             return std::string(buf);
       - lvgl.label.update:
-          id: lbl_alert
+          id: lbl_cur_hum
           text: !lambda |-
-            if (id(alert_event).empty()) return std::string("");
-            return "ALERT: " + id(alert_event);
+            if (!id(weather_valid)) return std::string("--%");
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%d%%", id(cur_humidity));
+            return std::string(buf);
       - lvgl.label.update:
           id: lbl_last_update
           text: !lambda |-
             if (id(last_update_hour) < 0) return std::string("");
             char buf[24];
-            snprintf(buf, sizeof(buf), "updated %02d:%02d", id(last_update_hour), id(last_update_min));
+            snprintf(buf, sizeof(buf), "Upd %02d:%02d", id(last_update_hour), id(last_update_min));
             return std::string(buf);
       - lvgl.label.update:
           id: lbl_fc_time_0
@@ -840,60 +796,5 @@ interval:
           text: !lambda |-
             if (!id(weather_valid)) return std::string("--%");
             char buf[8]; snprintf(buf, sizeof(buf), "%d%%", id(fc_pops)[3]); return std::string(buf);
-      - lvgl.label.update:
-          id: lbl_fc_time_4
-          text: !lambda |-
-            if (!id(weather_valid)) return std::string("--:--");
-            char buf[8]; snprintf(buf, sizeof(buf), "%02d:00", id(fc_hours)[4]); return std::string(buf);
-      - lvgl.label.update:
-          id: lbl_fc_icon_4
-          text: !lambda |-
-            int c = id(fc_codes)[4];
-            if (c >= 200 && c < 300) return std::string("\U000F0593");
-            if (c >= 300 && c < 400) return std::string("\U000F0597");
-            if (c >= 500 && c < 520) return std::string("\U000F0597");
-            if (c >= 520 && c < 600) return std::string("\U000F0596");
-            if (c >= 600 && c < 700) return std::string("\U000F0598");
-            if (c >= 700 && c < 800) return std::string("\U000F0591");
-            if (c == 800) return std::string("\U000F0599");
-            if (c == 801 || c == 802) return std::string("\U000F0595");
-            return std::string("\U000F0590");
-      - lvgl.label.update:
-          id: lbl_fc_temp_4
-          text: !lambda |-
-            if (!id(weather_valid)) return std::string("--°");
-            char buf[8]; snprintf(buf, sizeof(buf), "%.0f°", id(fc_temps)[4]); return std::string(buf);
-      - lvgl.label.update:
-          id: lbl_fc_pop_4
-          text: !lambda |-
-            if (!id(weather_valid)) return std::string("--%");
-            char buf[8]; snprintf(buf, sizeof(buf), "%d%%", id(fc_pops)[4]); return std::string(buf);
-      - lvgl.label.update:
-          id: lbl_fc_time_5
-          text: !lambda |-
-            if (!id(weather_valid)) return std::string("--:--");
-            char buf[8]; snprintf(buf, sizeof(buf), "%02d:00", id(fc_hours)[5]); return std::string(buf);
-      - lvgl.label.update:
-          id: lbl_fc_icon_5
-          text: !lambda |-
-            int c = id(fc_codes)[5];
-            if (c >= 200 && c < 300) return std::string("\U000F0593");
-            if (c >= 300 && c < 400) return std::string("\U000F0597");
-            if (c >= 500 && c < 520) return std::string("\U000F0597");
-            if (c >= 520 && c < 600) return std::string("\U000F0596");
-            if (c >= 600 && c < 700) return std::string("\U000F0598");
-            if (c >= 700 && c < 800) return std::string("\U000F0591");
-            if (c == 800) return std::string("\U000F0599");
-            if (c == 801 || c == 802) return std::string("\U000F0595");
-            return std::string("\U000F0590");
-      - lvgl.label.update:
-          id: lbl_fc_temp_5
-          text: !lambda |-
-            if (!id(weather_valid)) return std::string("--°");
-            char buf[8]; snprintf(buf, sizeof(buf), "%.0f°", id(fc_temps)[5]); return std::string(buf);
-      - lvgl.label.update:
-          id: lbl_fc_pop_5
-          text: !lambda |-
-            if (!id(weather_valid)) return std::string("--%");
-            char buf[8]; snprintf(buf, sizeof(buf), "%d%%", id(fc_pops)[5]); return std::string(buf);
+
 
