@@ -19,6 +19,7 @@ Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4
 ### ✨ Fonctionnalités
 * **Météo en temps réel :** Température actuelle, icône météo dynamique (jour/nuit), vitesse du vent (km/h) et taux d'humidité.
 * **Prévisions horaires :** Affichage sur 4 colonnes des prévisions à +3h, +6h, +9h et +12h (heure, icône, température et probabilité de précipitation).
+* **Configuration dynamique dans Home Assistant :** Modification directe du nom de la ville, des coordonnées GPS (`latitude` / `longitude`) et de la clé API OpenWeatherMap depuis l'interface Home Assistant après le premier flashage, sans recompiler le firmware (sauvegarde persistante en mémoire flash).
 * **Navigation multi-pages (LVGL) :** Bascule entre la page météo principale et une page horloge grand format via les boutons physiques.
 * **Contrôles physiques :**
   * **Bouton Menu (appui court) :** Page suivante.
@@ -87,6 +88,7 @@ This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×30
 ### ✨ Features
 * **Real-time Weather:** Current temperature, dynamic day/night weather icon, wind speed (km/h), and humidity percentage.
 * **Hourly Forecast:** 4-column forecast for +3h, +6h, +9h, and +12h (time, weather icon, temperature, and probability of precipitation).
+* **Runtime Configuration in Home Assistant:** Change the city name, GPS coordinates (`latitude` / `longitude`), and OpenWeatherMap API key directly from the Home Assistant UI after the initial flash without recompiling the firmware (persistently stored in flash memory).
 * **Multi-page LVGL UI:** Switch between the main weather dashboard and a large full-screen clock using the physical buttons.
 * **Hardware Controls:**
   * **Menu Button (short press):** Next page.
