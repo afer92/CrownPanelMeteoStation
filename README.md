@@ -140,5 +140,5 @@ owm_lon: "2.2567"    # Your city longitude
 3. Compile and flash the firmware via USB for the initial setup (subsequent updates can be done wirelessly via OTA).
 
 ### 🙏 Credits
-* Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com).
+* Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
 * Weather icons by [Material Design Icons](https://pictogrammers.com).
