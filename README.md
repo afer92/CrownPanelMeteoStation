@@ -1,6 +1,6 @@
 # 🌦️ CrownPanel Meteo Station (ESPHome + LVGL)
 
-[![GitHub Release](https://img.shields.io/github/v/release/afer92/CrownPanelMeteoStation)](https://afer92.github.io/CrownPanelMeteoStation/)
+[![GitHub Release](https://img.shields.io/github/v/release/afer92/CrownPanelMeteoStation)]([https://afer92.github.io/CrownPanelMeteoStation/](https://github.com/afer92/CrownPanelMeteoStation/releases))
 [![ESPHome CI](https://img.shields.io/github/actions/workflow/status/afer92/CrownPanelMeteoStation/ci.yml?branch=main&style=flat-square&label=ESPHome%20CI)]([https://github.com/afer92/CrownPanelMeteoStation/workflow/status/](https://github.com/afer92/CrownPanelMeteoStation/actions/workflows/status/))
 [![ESPHome](https://img.shields.io/badge/ESPHome-2026.11-grey)](https://esphome.io)
 [![License](https://img.shields.io/badge/GPL%20v3-grey)](https://github.com/afer92/CrownPanelMeteoStation/blob/main/LICENSE)
@@ -73,7 +73,7 @@ owm_lon: "2.2567"    # Longitude de votre ville
 3. Compilez et téléversez le firmware sur votre CrowPanel via USB lors du premier flashage (les mises à jour suivantes pourront se faire en OTA).
 
 ### 🙏 Crédits
-* Basé sur le composant externe LVGL pour CrowPanel : [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com).
+* Basé sur le composant externe LVGL pour CrowPanel : [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
 * Icônes météo issues de [Material Design Icons](https://pictogrammers.com).
 
 ---
@@ -140,5 +140,5 @@ owm_lon: "2.2567"    # Your city longitude
 3. Compile and flash the firmware via USB for the initial setup (subsequent updates can be done wirelessly via OTA).
 
 ### 🙏 Credits
-* Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com).
+* Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
 * Weather icons by [Material Design Icons](https://pictogrammers.com).
