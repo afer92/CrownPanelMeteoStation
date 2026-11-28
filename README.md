@@ -1,6 +1,139 @@
-# CrownPanelMeteoStation
-CrowPanel 5.79 E-Paper 4.2" meteo panel
+# 🌦️ CrownPanel Meteo Station (ESPHome + LVGL)
+
+[🇫🇷 Version Française](#-version-française) | [🇬🇧 English Version](#-english-version)
 
 ![Aperçu de la Station Météo e-Paper / Crown Panel Meteo Station](docs/screen.jpg)
 
-https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2
+---
+
+## 🇫🇷 Version Française
+
+### 📋 Présentation
+Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4.2" (400×300 px)** en une station météo connectée et autonome sous **ESPHome** avec interface graphique **LVGL**. Les données météorologiques sont récupérées directement via l'API **OpenWeatherMap (One Call 3.0)**.
+
+### ✨ Fonctionnalités
+* **Météo en temps réel :** Température actuelle, icône météo dynamique (jour/nuit), vitesse du vent (km/h) et taux d'humidité.
+* **Prévisions horaires :** Affichage sur 4 colonnes des prévisions à +3h, +6h, +9h et +12h (heure, icône, température et probabilité de précipitation).
+* **Navigation multi-pages (LVGL) :** Bascule entre la page météo principale et une page horloge grand format via les boutons physiques.
+* **Contrôles physiques :**
+  * **Bouton Menu (appui court) :** Page suivante.
+  * **Bouton Menu (appui long > 1s) :** Rafraîchissement complet de l'écran e-Paper (nettoyage des traces fantômes).
+  * **Bouton Back :** Page précédente.
+  * **Bouton Confirm (encodeur rotatif) :** Mise à jour manuelle immédiate des données météo.
+* **Maintenance automatique :** Rafraîchissement complet automatique programmé chaque nuit à 03h00.
+
+### 🔌 Brochage Matériel (ESP32-S3)
+
+| Composant | Fonction | Broche (GPIO) |
+| :--- | :--- | :--- |
+| **Écran e-Paper** | Alimentation (`epd_power`) | `GPIO 7` |
+| | `MOSI` (SPI) | `GPIO 11` |
+| | `CLK` (SPI) | `GPIO 12` |
+| | `CS` | `GPIO 45` |
+| | `DC` | `GPIO 46` |
+| | `RESET` | `GPIO 47` |
+| | `BUSY` | `GPIO 48` |
+| **Boutons & Encodeur** | Bouton Back | `GPIO 1` |
+| | Bouton Menu | `GPIO 2` |
+| | Encodeur Pin B | `GPIO 4` |
+| | Bouton Confirm | `GPIO 5` |
+| | Encodeur Pin A | `GPIO 6` |
+
+### ⚙️ Installation & Configuration
+
+#### 1. Prérequis
+* Un module **CrowPanel ESP32-S3 E-Paper 4.2"** (`4.20in-v1.2`).
+* Une installation **ESPHome** (via Home Assistant ou en ligne de commande).
+* Une clé API **OpenWeatherMap** avec accès à **One Call API 3.0**.
+
+#### 2. Configuration du fichier `secrets.yaml`
+Créez ou complétez votre fichier `secrets.yaml` dans votre répertoire ESPHome avec les variables suivantes :
+
+```yaml
+wifi_ssid: "Votre_Nom_WiFi"
+wifi_password: "Votre_Mot_De_Passe_WiFi"
+
+api_key: "Votre_Cle_API_ESPHome"
+ota_password: "Votre_Mot_De_Passe_OTA"
+
+# Configuration OpenWeatherMap
+owm_api_key: "Votre_Cle_API_OpenWeatherMap"
+owm_lat: "48.8966"   # Latitude de votre ville
+owm_lon: "2.2567"    # Longitude de votre ville
+```
+
+#### 3. Personnalisation & Flashage
+1. Téléchargez le fichier [`meteopanel.yaml`](meteopanel.yaml).
+2. Modifiez la substitution `city_name` en haut du fichier pour afficher le nom de votre ville dans le bandeau supérieur.
+3. Compilez et téléversez le firmware sur votre CrowPanel via USB lors du premier flashage (les mises à jour suivantes pourront se faire en OTA).
+
+### 🙏 Crédits
+* Basé sur le composant externe LVGL pour CrowPanel : [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com).
+* Icônes météo issues de [Material Design Icons](https://pictogrammers.com).
+
+---
+
+## 🇬🇧 English Version
+
+### 📋 Overview
+This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×300 px)** into a standalone smart weather station powered by **ESPHome** and **LVGL**. Weather data is fetched directly from the **OpenWeatherMap (One Call 3.0)** API.
+
+### ✨ Features
+* **Real-time Weather:** Current temperature, dynamic day/night weather icon, wind speed (km/h), and humidity percentage.
+* **Hourly Forecast:** 4-column forecast for +3h, +6h, +9h, and +12h (time, weather icon, temperature, and probability of precipitation).
+* **Multi-page LVGL UI:** Switch between the main weather dashboard and a large full-screen clock using the physical buttons.
+* **Hardware Controls:**
+  * **Menu Button (short press):** Next page.
+  * **Menu Button (long press > 1s):** Force full e-Paper refresh (clears ghosting).
+  * **Back Button:** Previous page.
+  * **Confirm Button (rotary encoder):** Trigger an immediate manual weather refresh.
+* **Scheduled Maintenance:** Automatic full-screen refresh every night at 03:00 AM.
+
+### 🔌 Hardware Pinout (ESP32-S3)
+
+| Component | Function | Pin (GPIO) |
+| :--- | :--- | :--- |
+| **E-Paper Display** | Power Enable (`epd_power`) | `GPIO 7` |
+| | `MOSI` (SPI) | `GPIO 11` |
+| | `CLK` (SPI) | `GPIO 12` |
+| | `CS` | `GPIO 45` |
+| | `DC` | `GPIO 46` |
+| | `RESET` | `GPIO 47` |
+| | `BUSY` | `GPIO 48` |
+| **Buttons & Encoder** | Back Button | `GPIO 1` |
+| | Menu Button | `GPIO 2` |
+| | Rotary Encoder Pin B | `GPIO 4` |
+| | Confirm Button | `GPIO 5` |
+| | Rotary Encoder Pin A | `GPIO 6` |
+
+### ⚙️ Installation & Setup
+
+#### 1. Prerequisites
+* An **Elecrow CrowPanel ESP32-S3 4.2" E-Paper** board (`4.20in-v1.2`).
+* A working **ESPHome** setup (Home Assistant add-on or CLI).
+* An **OpenWeatherMap** API key subscribed to **One Call API 3.0**.
+
+#### 2. Configure `secrets.yaml`
+Add the following entries to your ESPHome `secrets.yaml` file:
+
+```yaml
+wifi_ssid: "Your_WiFi_SSID"
+wifi_password: "Your_WiFi_Password"
+
+api_key: "Your_ESPHome_API_Encryption_Key"
+ota_password: "Your_OTA_Password"
+
+# OpenWeatherMap Configuration
+owm_api_key: "Your_OpenWeatherMap_API_Key"
+owm_lat: "48.8966"   # Your city latitude
+owm_lon: "2.2567"    # Your city longitude
+```
+
+#### 3. Customization & Flashing
+1. Download [`meteopanel.yaml`](meteopanel.yaml).
+2. Edit the `city_name` substitution at the top of the YAML file to display your city in the top bar.
+3. Compile and flash the firmware via USB for the initial setup (subsequent updates can be done wirelessly via OTA).
+
+### 🙏 Credits
+* Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com).
+* Weather icons by [Material Design Icons](https://pictogrammers.com).
