@@ -1,5 +1,8 @@
 # 🌦️ CrownPanel Meteo Station (ESPHome + LVGL)
 
+[![GitHub Release](https://img.shields.io/github/v/release/afer92/CrownPanelMeteoStation)](https://afer92.github.io/MuseRadio/)
+[![ESPHome CI](https://img.shields.io/github/actions/workflow/status/afer92/CrownPanelMeteoStation/ci.yml?branch=main&style=flat-square&label=ESPHome%20CI)](https://github.com/afer92/CrownPanelMeteoStation/actions/workflow/status/)
+
 [🇫🇷 Version Française](#-version-française) | [🇬🇧 English Version](#-english-version)
 
 ![Aperçu de la Station Météo e-Paper / Crown Panel Meteo Station](docs/screen.jpg)
