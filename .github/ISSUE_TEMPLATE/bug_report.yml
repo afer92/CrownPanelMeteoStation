@@ -1,0 +1,44 @@
+name: 🐛 Rapport de bug / Bug Report
+description: Signaler un problème de compilation, d'affichage ou de fonctionnement / Report a bug
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de signaler ce problème ! Remplissez les informations ci-dessous pour nous aider à le reproduire.
+        *Thank you for reporting this issue! Please fill in the details below to help us reproduce it.*
+
+  - type: dropdown
+    id: hardware
+    attributes:
+      label: Modèle matériel / Hardware revision
+      options:
+        - "CrowPanel 4.2\" E-Paper (400x300)"
+        - "CrowPanel 5.79\" E-Paper"
+        - "Autre / Other"
+    validations:
+      required: true
+
+  - type: input
+    id: esphome_version
+    attributes:
+      label: Version d'ESPHome / ESPHome Version
+      placeholder: "ex: 2026.11.1"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description du problème / Bug Description
+      description: Décrivez clairement ce qui se passe et ce que vous attendiez. / Describe what happened and what you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Journaux ESPHome / Relevant ESPHome Logs
+      description: Copiez les logs ici (pensez à masquer vos clés API et mots de passe !). / Paste logs here (remember to redact API keys and passwords!).
+      render: shell
