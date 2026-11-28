@@ -74,7 +74,8 @@ owm_lon: "2.2567"    # Longitude de votre ville
 
 ### 🙏 Crédits
 * Basé sur le composant externe LVGL pour CrowPanel : [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
-* Icônes météo issues de [Material Design Icons](https://pictogrammers.com).
+* Icônes météo issues de [Material Design Icons](https://pictogrammers.com/library/mdi/)
+.
 
 ---
 
@@ -141,4 +142,5 @@ owm_lon: "2.2567"    # Your city longitude
 
 ### 🙏 Credits
 * Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
-* Weather icons by [Material Design Icons](https://pictogrammers.com).
+* Weather icons by [Material Design Icons](https://pictogrammers.com/library/mdi/)
+.
