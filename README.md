@@ -68,10 +68,10 @@ owm_lat: "48.8966"   # Latitude de votre ville
 owm_lon: "2.2567"    # Longitude de votre ville
 ```
 
-#### 3. Personnalisation & Flashage
-1. Téléchargez le fichier [`meteopanel.yaml`](meteopanel.yaml).
-2. Modifiez la substitution `city_name` en haut du fichier pour afficher le nom de votre ville dans le bandeau supérieur.
-3. Compilez et téléversez le firmware sur votre CrowPanel via USB lors du premier flashage (les mises à jour suivantes pourront se faire en OTA).
+#### 3. Flashage & Personnalisation dans Home Assistant
+1. Téléchargez le fichier [`meteopanel.yaml`](meteopanel.yaml) et ajustez si besoin la valeur initiale de `city_name` en haut du fichier.
+2. Compilez et téléversez le firmware sur votre CrowPanel via USB lors du premier flashage (les mises à jour suivantes pourront se faire en OTA).
+3. Une fois l'appareil ajouté dans **Home Assistant** (*Paramètres > Appareils et services > ESPHome*), modifiez à tout moment les champs **Nom de la ville**, **Clé API OpenWeatherMap**, **Latitude** et **Longitude** directement depuis la section *Configuration* de l'appareil sans recompiler le firmware.
 
 ### 🙏 Crédits
 * Basé sur le composant externe LVGL pour CrowPanel : [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
@@ -137,10 +137,10 @@ owm_lat: "48.8966"   # Your city latitude
 owm_lon: "2.2567"    # Your city longitude
 ```
 
-#### 3. Customization & Flashing
-1. Download [`meteopanel.yaml`](meteopanel.yaml).
-2. Edit the `city_name` substitution at the top of the YAML file to display your city in the top bar.
-3. Compile and flash the firmware via USB for the initial setup (subsequent updates can be done wirelessly via OTA).
+#### 3. Flashing & Customization in Home Assistant
+1. Download [`meteopanel.yaml`](meteopanel.yaml) and optionally set the initial `city_name` substitution at the top of the file.
+2. Compile and flash the firmware via USB for the initial setup (subsequent updates can be done wirelessly via OTA).
+3. Once added to **Home Assistant** (*Settings > Devices & services > ESPHome*), update the **City Name**, **OpenWeatherMap API Key**, **Latitude**, and **Longitude** anytime directly from the device's *Configuration* section without recompiling.
 
 ### 🙏 Credits
 * Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
