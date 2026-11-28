@@ -114,7 +114,20 @@ This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×30
 | | Confirm Button | `GPIO 5` |
 | | Rotary Encoder Pin A | `GPIO 6` |
 
-### ⚙️ Installation & Setup
+### 🚀 One-Click Quick Install (Web Flasher)
+Flash the firmware directly from your desktop browser (**Chrome** or **Edge**) with zero compilation required:
+
+👉 **[Open Web Installer (ESP Web Tools)](https://afer92.github.io/CrownPanelMeteoStation/)**
+
+1. Connect your **CrowPanel 4.2"** via USB-C and click **Installer le firmware (USB)**.
+2. Set up your Wi-Fi network directly in the USB dialog (*Improv Serial*) or via the **`CrowPanel Fallback`** hotspot (password: `crowpanel123`, page `http://192.168.4.1`).
+3. Add the device to **Home Assistant** (*Settings > Devices & services > ESPHome*) using the default API encryption key:
+   ```text
+   MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+   ```
+4. Enter your **City Name**, **OpenWeatherMap API Key**, **Latitude**, and **Longitude** in the device's *Configuration* section.
+
+### ⚙️ Manual Setup (ESPHome Compile)
 
 #### 1. Prerequisites
 * An **Elecrow CrowPanel ESP32-S3 4.2" E-Paper** board (`4.20in-v1.2`).
@@ -140,7 +153,8 @@ owm_lon: "2.2567"    # Your city longitude
 #### 3. Flashing & Customization in Home Assistant
 1. Download [`meteopanel.yaml`](meteopanel.yaml) and optionally set the initial `city_name` substitution at the top of the file.
 2. Compile and flash the firmware via USB for the initial setup (subsequent updates can be done wirelessly via OTA).
-3. Once added to **Home Assistant** (*Settings > Devices & services > ESPHome*), update the **City Name**, **OpenWeatherMap API Key**, **Latitude**, and **Longitude** anytime directly from the device's *Configuration* section without recompiling.
+3. Once added to **Home Assistant**, update your weather settings anytime directly from the device's *Configuration* section without recompiling.
+
 
 ### 🙏 Credits
 * Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
