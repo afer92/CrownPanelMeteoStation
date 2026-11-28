@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Documentation & Câblage / Setup Guide
+    url: https://github.com
+    about: Consultez le guide d'installation, le brochage GPIO et la configuration secrets.yaml avant d'ouvrir un ticket.
