@@ -43,7 +43,7 @@ jobs:
           cat << 'EOF' > secrets.yaml
           wifi_ssid: "TestSSID"
           wifi_password: "TestPassword123"
-          api_key: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+          api_key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
           ota_password: "TestOTAPassword"
           owm_api_key: "0123456789abcdef0123456789abcdef"
           owm_lat: "48.8966"
