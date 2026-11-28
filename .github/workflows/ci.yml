@@ -1,0 +1,49 @@
+name: ESPHome CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache ESPHome & PlatformIO dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio
+            .esphome
+          key: ${{ runner.os }}-esphome-${{ hashFiles('meteopanel.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-esphome-
+
+      - name: Install ESPHome
+        run: pip install esphome
+
+      - name: Create dummy secrets.yaml
+        run: |
+          cat << 'EOF' > secrets.yaml
+          wifi_ssid: "TestSSID"
+          wifi_password: "TestPassword123"
+          api_key: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+          ota_password: "TestOTAPassword"
+          owm_api_key: "0123456789abcdef0123456789abcdef"
+          owm_lat: "48.8966"
+          owm_lon: "2.2567"
+          EOF
+
+      - name: Validate & Compile ESPHome configuration
+        run: esphome compile meteopanel.yaml
