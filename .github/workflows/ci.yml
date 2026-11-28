@@ -1,4 +1,4 @@
-name: ESPHome CI & Release
+name: ESPHome CI, Release & Web Flasher
 
 on:
   push:
@@ -11,10 +11,19 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -41,10 +50,10 @@ jobs:
       - name: Create dummy secrets.yaml
         run: |
           cat << 'EOF' > secrets.yaml
-          wifi_ssid: "TestSSID"
-          wifi_password: "TestPassword123"
+          wifi_ssid: ""
+          wifi_password: ""
           api_key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
-          ota_password: "TestOTAPassword"
+          ota_password: "crowpanel_ota"
           owm_api_key: "0123456789abcdef0123456789abcdef"
           owm_lat: "48.8966"
           owm_lon: "2.2567"
@@ -53,12 +62,13 @@ jobs:
       - name: Validate & Compile ESPHome configuration
         run: esphome compile meteopanel.yaml
 
-      - name: Prepare firmware binaries for Release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Prepare firmware binaries
         run: |
           mkdir -p release_assets
-          cp .esphome/build/crowpanel_epaper/.pioenvs/crowpanel_epaper/firmware.factory.bin release_assets/crowpanel_epaper-${GITHUB_REF_NAME}-factory.bin
-          cp .esphome/build/crowpanel_epaper/.pioenvs/crowpanel_epaper/firmware.ota.bin release_assets/crowpanel_epaper-${GITHUB_REF_NAME}-ota.bin
+          BIN_DIR=$(find .esphome/build -name "firmware.factory.bin" -exec dirname {} \; | head -n 1)
+          VERSION=${GITHUB_REF_NAME:-main}
+          cp "${BIN_DIR}/firmware.factory.bin" "release_assets/crowpanel_epaper-${VERSION}-factory.bin"
+          cp "${BIN_DIR}/firmware.ota.bin" "release_assets/crowpanel_epaper-${VERSION}-ota.bin"
 
       - name: Attach binaries to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -67,3 +77,73 @@ jobs:
           files: |
             release_assets/*.bin
           generate_release_notes: false
+
+      - name: Generate GitHub Pages Web Flasher
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p _site
+          VERSION=${GITHUB_REF_NAME:-main}
+          cp "release_assets/crowpanel_epaper-${VERSION}-factory.bin" _site/firmware.factory.bin
+
+          cat << EOF > _site/manifest.json
+          {
+            "name": "CrownPanel Meteo Station",
+            "version": "${VERSION}",
+            "home_assistant_domain": "esphome",
+            "new_install_prompt_erase": true,
+            "builds": [
+              {
+                "chipFamily": "ESP32-S3",
+                "parts": [
+                  { "path": "firmware.factory.bin", "offset": 0 }
+                ]
+              }
+            ]
+          }
+          EOF
+
+          cat << 'EOF' > _site/index.html
+          <!DOCTYPE html>
+          <html lang="fr">
+          <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <title>CrownPanel Meteo Station - Web Installer</title>
+            <script type="module" src="https://unpkg.com"></script>
+            <style>
+              body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 650px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #222; text-align: center; }
+              .card { border: 1px solid #e1e4e8; border-radius: 12px; padding: 30px; background: #f8f9fa; margin-top: 25px; }
+              h1 { margin-bottom: 10px; }
+              p.sub { color: #555; margin-bottom: 25px; }
+              .note { font-size: 0.9em; color: #666; margin-top: 25px; text-align: left; }
+            </style>
+          </head>
+          <body>
+            <h1>🌦️ CrownPanel Meteo Station</h1>
+            <p class="sub">Installation directe via USB sur Elecrow CrowPanel ESP32-S3 4.2" E-Paper</p>
+            <div class="card">
+              <p>Branchez votre écran CrowPanel en USB-C puis cliquez sur le bouton ci-dessous (Chrome ou Edge requis) :</p>
+              <esp-web-install-button manifest="./manifest.json"></esp-web-install-button>
+              <div class="note">
+                <strong>Après l'installation :</strong>
+                <ol>
+                  <li>Configurez votre réseau Wi-Fi dans la fenêtre qui s'affiche (ou via le point d'accès <em>CrowPanel Fallback</em>).</li>
+                  <li>Ajoutez l'appareil dans <strong>Home Assistant</strong> (détection automatique ESPHome).</li>
+                  <li>Renseignez votre <strong>Ville</strong>, votre <strong>Clé API OpenWeatherMap</strong>, votre <strong>Latitude</strong> et votre <strong>Longitude</strong> dans la section <em>Configuration</em> de l'appareil.</li>
+                </ol>
+              </div>
+            </div>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        if: github.event_name != 'pull_request'
+        id: deployment
+        uses: actions/deploy-pages@v4
