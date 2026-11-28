@@ -114,6 +114,52 @@ switch:
     restore_mode: ALWAYS_ON
     internal: true
 
+text:
+  - platform: template
+    name: "Nom de la ville"
+    id: cfg_city_name
+    icon: "mdi:city"
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "${city_name}"
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lbl_topbar_left
+            text: !lambda 'return x;'
+
+  - platform: template
+    name: "Clé API OpenWeatherMap"
+    id: cfg_owm_api_key
+    icon: "mdi:key"
+    entity_category: config
+    mode: password
+    optimistic: true
+    restore_value: true
+    initial_value: "${owm_api_key}"
+
+  - platform: template
+    name: "Latitude"
+    id: cfg_owm_lat
+    icon: "mdi:latitude"
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "${owm_lat}"
+
+  - platform: template
+    name: "Longitude"
+    id: cfg_owm_lon
+    icon: "mdi:longitude"
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "${owm_lon}"
+    
 binary_sensor:
   - platform: gpio
     pin:
@@ -570,11 +616,15 @@ script:
             - logger.log: "WiFi OK -> Demarrage requete OWM..."
             - http_request.get:
                 url: !lambda |-
-                  return "http://${owm_host}${owm_path}?lat=${owm_lat}&lon=${owm_lon}&appid=${owm_api_key}&units=metric&exclude=minutely,daily,alerts";
+                  return "http://${owm_host}${owm_path}?lat=" + id(cfg_owm_lat).state +
+                         "&lon=" + id(cfg_owm_lon).state +
+                         "&appid=" + id(cfg_owm_api_key).state +
+                         "&units=metric&exclude=minutely,daily,alerts";
                 capture_response: true
                 max_response_buffer_size: 16384
                 on_response:
                   then:
+
                     - lambda: |-
                         ESP_LOGI("owm", "HTTP status: %d, body len: %d", response->status_code, body.length());
                         if (response->status_code == 200) {
@@ -619,6 +669,9 @@ interval:
   - interval: 10s
     then:
       - lvgl.label.update:
+          id: lbl_topbar_left
+          text: !lambda 'return id(cfg_city_name).state;'
+      - lvgl.label.update:
           id: lbl_topbar_time
           text: !lambda |-
             auto t = id(sntp_time).now();
@@ -634,6 +687,7 @@ interval:
             char buf[8];
             snprintf(buf, sizeof(buf), "%02d:%02d", t.hour, t.minute);
             return std::string(buf);
+
       - lvgl.label.update:
           id: lbl_cur_icon
           text: !lambda |-
@@ -788,5 +842,4 @@ interval:
           text: !lambda |-
             if (!id(weather_valid)) return std::string("--%");
             char buf[8]; snprintf(buf, sizeof(buf), "%d%%", id(fc_pops)[3]); return std::string(buf);
-
 
