@@ -71,8 +71,10 @@ owm_lon: "2.2567"    # Longitude de votre ville
 #### 3. Flashage & Personnalisation dans Home Assistant
 1. Téléchargez le fichier [`meteopanel.yaml`](meteopanel.yaml) et ajustez si besoin la valeur initiale de `city_name` en haut du fichier.
 2. Compilez et téléversez le firmware sur votre CrowPanel via USB lors du premier flashage (les mises à jour suivantes pourront se faire en OTA).
-3. Une fois l'appareil ajouté dans **Home Assistant** (*Paramètres > Appareils et services > ESPHome*), modifiez à tout moment les champs **Nom de la ville**, **Clé API OpenWeatherMap**, **Latitude** et **Longitude** directement depuis la section *Configuration* de l'appareil sans recompiler le firmware.
-
+3. Ajoutez l'appareil dans **Home Assistant** (*Paramètres > Appareils et services > ESPHome*) en utilisant la clé de chiffrement API par défaut :
+   ```text
+   MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+   ```
 ### 🙏 Crédits
 * Basé sur le composant externe LVGL pour CrowPanel : [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
 * Icônes météo issues de [Material Design Icons](https://pictogrammers.com/library/mdi/)
