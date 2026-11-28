@@ -82,25 +82,24 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           mkdir -p _site
-          VERSION=${GITHUB_REF_NAME:-main}
+          export VERSION=${GITHUB_REF_NAME:-main}
           cp "release_assets/crowpanel_epaper-${VERSION}-factory.bin" _site/firmware.factory.bin
 
-          cat << EOF > _site/manifest.json
-          {
-            "name": "CrownPanel Meteo Station",
-            "version": "${VERSION}",
-            "home_assistant_domain": "esphome",
-            "new_install_prompt_erase": true,
-            "builds": [
-              {
-                "chipFamily": "ESP32-S3",
-                "parts": [
-                  { "path": "firmware.factory.bin", "offset": 0 }
-                ]
-              }
-            ]
+          python3 -c '
+          import json, os
+          manifest = {
+              "name": "CrownPanel Meteo Station",
+              "version": os.environ.get("VERSION", "main"),
+              "home_assistant_domain": "esphome",
+              "new_install_prompt_erase": True,
+              "builds": [{
+                  "chipFamily": "ESP32-S3",
+                  "parts": [{"path": "firmware.factory.bin", "offset": 0}]
+              }]
           }
-          EOF
+          with open("_site/manifest.json", "w") as f:
+              json.dump(manifest, f, indent=2)
+          '
 
           cat << 'EOF' > _site/index.html
           <!DOCTYPE html>
@@ -109,33 +108,36 @@ jobs:
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
             <title>CrownPanel Meteo Station - Web Installer</title>
-            <script type="module" src="https://unpkg.com"></script>
+            <script type="module" src="https://cdn.jsdelivr.net/npm/esp-web-tools@10/dist/web/install-button.js?module"></script>
             <style>
               body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 650px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #222; text-align: center; }
               .card { border: 1px solid #e1e4e8; border-radius: 12px; padding: 30px; background: #f8f9fa; margin-top: 25px; }
-              h1 { margin-bottom: 10px; }
-              p.sub { color: #555; margin-bottom: 25px; }
-              .note { font-size: 0.9em; color: #666; margin-top: 25px; text-align: left; }
+              .install-btn { background-color: #0366d6; color: white; border: none; border-radius: 8px; padding: 12px 24px; font-size: 16px; font-weight: 600; cursor: pointer; }
+              .install-btn:hover { background-color: #0255b3; }
+              .note { font-size: 0.9em; color: #555; margin-top: 25px; text-align: left; }
             </style>
           </head>
           <body>
             <h1>🌦️ CrownPanel Meteo Station</h1>
-            <p class="sub">Installation directe via USB sur Elecrow CrowPanel ESP32-S3 4.2" E-Paper</p>
+            <p>Installation directe via USB sur Elecrow CrowPanel ESP32-S3 4.2" E-Paper</p>
             <div class="card">
-              <p>Branchez votre écran CrowPanel en USB-C puis cliquez sur le bouton ci-dessous (Chrome ou Edge requis) :</p>
-              <esp-web-install-button manifest="./manifest.json"></esp-web-install-button>
+              <esp-web-install-button manifest="./manifest.json">
+                <button slot="activate" class="install-btn">🔌 Installer le firmware (USB)</button>
+                <div slot="unsupported">⚠️ Votre navigateur ne supporte pas WebSerial (utilisez Chrome ou Edge sur ordinateur).</div>
+              </esp-web-install-button>
               <div class="note">
                 <strong>Après l'installation :</strong>
                 <ol>
-                  <li>Configurez votre réseau Wi-Fi dans la fenêtre qui s'affiche (ou via le point d'accès <em>CrowPanel Fallback</em>).</li>
+                  <li>Configurez votre réseau Wi-Fi via le point d'accès <em>CrowPanel Fallback</em> (mot de passe : <code>crowpanel123</code>).</li>
                   <li>Ajoutez l'appareil dans <strong>Home Assistant</strong> (détection automatique ESPHome).</li>
-                  <li>Renseignez votre <strong>Ville</strong>, votre <strong>Clé API OpenWeatherMap</strong>, votre <strong>Latitude</strong> et votre <strong>Longitude</strong> dans la section <em>Configuration</em> de l'appareil.</li>
+                  <li>Renseignez votre <strong>Ville</strong>, votre <strong>Clé API OpenWeatherMap</strong>, votre <strong>Latitude</strong> et votre <strong>Longitude</strong> dans la section <em>Configuration</em>.</li>
                 </ol>
               </div>
             </div>
           </body>
           </html>
           EOF
+
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
