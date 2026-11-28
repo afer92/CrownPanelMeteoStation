@@ -1,7 +1,7 @@
 # 🌦️ CrownPanel Meteo Station (ESPHome + LVGL)
 
-[![GitHub Release](https://img.shields.io/github/v/release/afer92/CrownPanelMeteoStation)]([https://afer92.github.io/CrownPanelMeteoStation/](https://github.com/afer92/CrownPanelMeteoStation/releases))
-[![ESPHome CI](https://img.shields.io/github/actions/workflow/status/afer92/CrownPanelMeteoStation/ci.yml?branch=main&style=flat-square&label=ESPHome%20CI)]([https://github.com/afer92/CrownPanelMeteoStation/workflow/status/](https://github.com/afer92/CrownPanelMeteoStation/actions/workflows/status/))
+[![GitHub Release](https://img.shields.io/github/v/release/afer92/CrownPanelMeteoStation)](https://github.com/afer92/CrownPanelMeteoStation/releases)
+[![ESPHome CI](https://img.shields.io/github/actions/workflow/status/afer92/CrownPanelMeteoStation/ci.yml?branch=main&label=ESPHome%20CI)](https://github.com/afer92/CrownPanelMeteoStation/actions/workflows/ci.yml)
 [![ESPHome](https://img.shields.io/badge/ESPHome-2026.11-grey)](https://esphome.io)
 [![License](https://img.shields.io/badge/GPL%20v3-grey)](https://github.com/afer92/CrownPanelMeteoStation/blob/main/LICENSE)
 
