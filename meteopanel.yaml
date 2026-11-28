@@ -59,6 +59,8 @@ wifi:
 
 captive_portal:
 
+improv_serial:
+
 http_request:
   id: http_client
   timeout: 15s
