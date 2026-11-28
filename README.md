@@ -1,7 +1,7 @@
 # 🌦️ CrownPanel Meteo Station (ESPHome + LVGL)
 
-[![GitHub Release](https://img.shields.io/github/v/release/afer92/CrownPanelMeteoStation)](https://afer92.github.io/MuseRadio/)
-[![ESPHome CI](https://img.shields.io/github/actions/workflow/status/afer92/CrownPanelMeteoStation/ci.yml?branch=main&style=flat-square&label=ESPHome%20CI)](https://github.com/afer92/CrownPanelMeteoStation/actions/workflow/status/)
+[![GitHub Release](https://img.shields.io/github/v/release/afer92/CrownPanelMeteoStation)](https://afer92.github.io/CrownPanelMeteoStation/)
+[![ESPHome CI](https://img.shields.io/github/actions/workflow/status/afer92/CrownPanelMeteoStation/ci.yml?branch=main&style=flat-square&label=ESPHome%20CI)]([https://github.com/afer92/CrownPanelMeteoStation/workflow/status/](https://github.com/afer92/CrownPanelMeteoStation/actions/workflows/status/))
 [![ESPHome](https://img.shields.io/badge/ESPHome-2026.11-grey)](https://esphome.io)
 [![License](https://img.shields.io/badge/GPL%20v3-grey)](https://github.com/afer92/CrownPanelMeteoStation/blob/main/LICENSE)
 
@@ -140,5 +140,5 @@ owm_lon: "2.2567"    # Your city longitude
 3. Compile and flash the firmware via USB for the initial setup (subsequent updates can be done wirelessly via OTA).
 
 ### 🙏 Credits
-* Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
+* Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com).
 * Weather icons by [Material Design Icons](https://pictogrammers.com).
