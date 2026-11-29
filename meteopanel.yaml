@@ -650,7 +650,107 @@ lvgl:
             text: ""
 
     # ==========================================
-    # PAGE 3 : HORLOGE GRAND FORMAT
+    # PAGE 3 : PREVISIONS SUR 4J (J+1/J+2/J+3/J+4)
+    # ==========================================
+    - id: page_weather_4d
+      bg_color: 0xFFFFFF
+      scrollbar_mode: "OFF"
+      widgets:
+        # --- Bandeau supérieur ---
+        - obj:
+            x: 0
+            y: 0
+            width: 400
+            height: 36
+            bg_color: 0x000000
+            bg_opa: COVER
+            pad_left: 10
+            pad_right: 10
+            scrollbar_mode: "OFF"
+            widgets:
+              - label:
+                  align: LEFT_MID
+                  text_color: 0xFFFFFF
+                  text_font: font_title
+                  id: lbl_topbar_left_d
+                  text: "${city_name} (4j)"
+              - label:
+                  align: RIGHT_MID
+                  text_color: 0xFFFFFF
+                  text_font: font_title
+                  id: lbl_topbar_time_d
+                  text: "--:--"
+
+        # --- Météo actuelle (identique aux pages 1 et 2) ---
+        - label:
+            id: lbl_cur_icon_d
+            x: 22
+            y: 56
+            text_font: icon_big
+            text_color: 0x000000
+            text: "\U000F0595"
+        - label:
+            id: lbl_cur_temp_d
+            x: 132
+            y: 56
+            text_font: font_temp_big
+            text_color: 0x000000
+            text: "--°"
+        - label:
+            id: lbl_cur_wind_d
+            x: 282
+            y: 72
+            text_font: font_body
+            text_color: 0x000000
+            text: "-- km/h"
+        - label:
+            id: lbl_cur_hum_d
+            x: 282
+            y: 104
+            text_font: font_body
+            text_color: 0x000000
+            text: "--%"
+
+        # --- Ligne horizontale & séparateurs de colonnes ---
+        - obj:
+            x: 0
+            y: 166
+            width: 400
+            height: 2
+            bg_color: 0x000000
+            bg_opa: COVER
+
+        - obj: {x: 99, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
+        - obj: {x: 199, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
+        - obj: {x: 299, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
+
+        # --- Colonne 1 (J+1) ---
+        - label: {id: lbl_d0_day,  x: 0,   y: 176, width: 100, text_align: CENTER, text_font: font_body,  text_color: 0x000000, text: "---"}
+        - label: {id: lbl_d0_icon, x: 0,   y: 202, width: 100, text_align: CENTER, text_font: icon_sm, text_color: 0x000000, text: "\U000F0595"}
+        - label: {id: lbl_d0_temp, x: 0,   y: 242, width: 100, text_align: CENTER, text_font: font_body,  text_color: 0x000000, text: "--°/--°"}
+        - label: {id: lbl_d0_pop,  x: 0,   y: 266, width: 100, text_align: CENTER, text_font: font_small, text_color: 0x000000, text: "--%"}
+
+        # --- Colonne 2 (J+2) ---
+        - label: {id: lbl_d1_day,  x: 100, y: 176, width: 100, text_align: CENTER, text_font: font_body,  text_color: 0x000000, text: "---"}
+        - label: {id: lbl_d1_icon, x: 100, y: 202, width: 100, text_align: CENTER, text_font: icon_sm, text_color: 0x000000, text: "\U000F0595"}
+        - label: {id: lbl_d1_temp, x: 100, y: 242, width: 100, text_align: CENTER, text_font: font_body,  text_color: 0x000000, text: "--°/--°"}
+        - label: {id: lbl_d1_pop,  x: 100, y: 266, width: 100, text_align: CENTER, text_font: font_small, text_color: 0x000000, text: "--%"}
+
+        # --- Colonne 3 (J+3) ---
+        - label: {id: lbl_d2_day,  x: 200, y: 176, width: 100, text_align: CENTER, text_font: font_body,  text_color: 0x000000, text: "---"}
+        - label: {id: lbl_d2_icon, x: 200, y: 202, width: 100, text_align: CENTER, text_font: icon_sm, text_color: 0x000000, text: "\U000F0595"}
+        - label: {id: lbl_d2_temp, x: 200, y: 242, width: 100, text_align: CENTER, text_font: font_body,  text_color: 0x000000, text: "--°/--°"}
+        - label: {id: lbl_d2_pop,  x: 200, y: 266, width: 100, text_align: CENTER, text_font: font_small, text_color: 0x000000, text: "--%"}
+
+        # --- Colonne 4 (J+4) ---
+        - label: {id: lbl_d3_day,  x: 300, y: 176, width: 100, text_align: CENTER, text_font: font_body,  text_color: 0x000000, text: "---"}
+        - label: {id: lbl_d3_icon, x: 300, y: 202, width: 100, text_align: CENTER, text_font: icon_sm, text_color: 0x000000, text: "\U000F0595"}
+        - label: {id: lbl_d3_temp, x: 300, y: 242, width: 100, text_align: CENTER, text_font: font_body,  text_color: 0x000000, text: "--°/--°"}
+        - label: {id: lbl_d3_pop,  x: 300, y: 266, width: 100, text_align: CENTER, text_font: font_small, text_color: 0x000000, text: "--%"}
+
+    
+    # ==========================================
+    # PAGE 4 : HORLOGE GRAND FORMAT
     # ==========================================
     - id: page_clock
       bg_color: 0xFFFFFF
