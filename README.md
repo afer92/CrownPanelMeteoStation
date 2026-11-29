@@ -102,6 +102,14 @@ owm_lon: "2.2567"    # Longitude de votre ville
 
 ## 🇬🇧 English Version
 
+### 📑 Table of Contents
+1. [📋 Overview](#1--overview)
+2. [✨ Features](#2--features)
+3. [🔌 Hardware Pinout (ESP32-S3)](#3--hardware-pinout-esp32-s3)
+4. [🚀 One-Click Quick Install (Web Flasher)](#4--one-click-quick-install-web-flasher)
+5. [⚙️ Manual Setup (ESPHome Compile)](#5-️-manual-setup-esphome-compile)
+6. [🙏 Credits](#6--credits)
+
 ### 1. 📋 Overview
 This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×300 px)** into a standalone smart weather station powered by **ESPHome** and **LVGL**. Weather data is fetched directly from the **OpenWeatherMap (One Call 3.0)** API.
 
