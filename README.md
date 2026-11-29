@@ -13,12 +13,12 @@
 
 ## 🇫🇷 Version Française
 
-### 📋 Présentation
+### 1. 📋 Présentation
 Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4.2" (400×300 px)** en une station météo connectée et autonome sous **ESPHome** avec interface graphique **LVGL**. Les données météorologiques sont récupérées directement via l'API **OpenWeatherMap (One Call 3.0)**.
 
-### ✨ Fonctionnalités
+### 2. ✨ Fonctionnalités
 * **Météo en temps réel :** Température actuelle, icône météo dynamique (jour/nuit), vitesse du vent (km/h) et taux d'humidité.
-* **Prévisions horaires :** Affichage sur 4 colonnes des prévisions à +3h, +6h, +9h et +12h ou +1h, +1h, +1h et +4h (heure, icône, température et probabilité de précipitation).
+* **Prévisions horaires :** Affichage sur 4 colonnes des prévisions à `+3h, +6h, +9h et +12h` ou `+1h, +2h, +3h et +4h` (heure, icône, température et probabilité de précipitation).
 * **Configuration dynamique dans Home Assistant :** Modification directe du nom de la ville, des coordonnées GPS (`latitude` / `longitude`) et de la clé API OpenWeatherMap depuis l'interface Home Assistant après le premier flashage, sans recompiler le firmware (sauvegarde persistante en mémoire flash).
 * **Navigation multi-pages (LVGL) :** Bascule entre la page météo principale et une page horloge grand format via les boutons physiques.
 * **Contrôles physiques :**
@@ -28,7 +28,7 @@ Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4
   * **Bouton Confirm (encodeur rotatif) :** Mise à jour manuelle immédiate des données météo.
 * **Maintenance automatique :** Rafraîchissement complet automatique programmé chaque nuit à 03h00.
 
-### 🔌 Brochage Matériel (ESP32-S3)
+### 3. 🔌 Brochage Matériel (ESP32-S3)
 
 | Composant | Fonction | Broche (GPIO) |
 | :--- | :--- | :--- |
@@ -45,14 +45,27 @@ Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4
 | | Bouton Confirm | `GPIO 5` |
 | | Encodeur Pin A | `GPIO 6` |
 
-### ⚙️ Installation & Configuration
+### 4. 🚀 Installation Rapide en un Clic (Web Flasher)
+Flashez le firmware directement depuis votre navigateur (**Chrome** ou **Edge**) sans aucune compilation requise :
 
-#### 1. Prérequis
-* Un module **CrowPanel ESP32-S3 E-Paper 4.2"** (`4.20in-v1.2`).
-* Une installation **ESPHome** (via Home Assistant ou en ligne de commande).
+👉 **[Ouvrir l'installeur Web (ESP Web Tools)](https://afer92.github.io/CrownPanelMeteoStation/)**
+
+1. Connectez votre **CrowPanel 4.2"** en USB-C et cliquez sur **Installer le firmware (USB)**.
+2. Configurez votre réseau Wi-Fi directement via la fenêtre USB (*Improv Serial*) ou via le point d'accès **`CrowPanel Fallback`** (mot de passe : `crowpanel123`, page `http://192.168.4.1`).
+3. Ajoutez l'appareil dans **Home Assistant** (*Paramètres > Appareils et services > ESPHome*) en utilisant la clé de chiffrement API par défaut :
+   ```text
+   MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+   ```
+4. Renseignez votre **Nom de ville**, **Clé API OpenWeatherMap**, **Latitude** et **Longitude** dans la section *Configuration* de l'appareil.
+
+### 5. ⚙️ Installation Manuelle (Compilation ESPHome)
+
+#### Prérequis
+* Un module **[Elecrow CrowPanel ESP32-S3 E-Paper 4.2"](https://www.elecrow.com/crowpanel-esp32-4-2-e-paper-hmi-display-with-400-300-resolution-black-white-color-driven-by-spi-interface.html)** (`4.20in-v1.2`).
+* Une installation **ESPHome** (module complémentaire Home Assistant ou ligne de commande).
 * Une clé API **OpenWeatherMap** avec accès à **One Call API 3.0**.
 
-#### 2. Configuration du fichier `secrets.yaml`
+#### Configuration du fichier `secrets.yaml`
 Créez ou complétez votre fichier `secrets.yaml` dans votre répertoire ESPHome avec les variables suivantes :
 
 ```yaml
@@ -68,28 +81,25 @@ owm_lat: "48.8966"   # Latitude de votre ville
 owm_lon: "2.2567"    # Longitude de votre ville
 ```
 
-#### 3. Flashage & Personnalisation dans Home Assistant
+#### Flashage & Personnalisation dans Home Assistant
 1. Téléchargez le fichier [`meteopanel.yaml`](meteopanel.yaml) et ajustez si besoin la valeur initiale de `city_name` en haut du fichier.
 2. Compilez et téléversez le firmware sur votre CrowPanel via USB lors du premier flashage (les mises à jour suivantes pourront se faire en OTA).
-3. Ajoutez l'appareil dans **Home Assistant** (*Paramètres > Appareils et services > ESPHome*) en utilisant la clé de chiffrement API par défaut :
-   ```text
-   MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
-   ```
-### 🙏 Crédits
+3. Une fois ajouté dans **Home Assistant**, modifiez vos paramètres météo à tout moment depuis la section *Configuration* de l'appareil sans recompiler.
+
+### 6. 🙏 Crédits
 * Basé sur le composant externe LVGL pour CrowPanel : [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
-* Icônes météo issues de [Material Design Icons](https://pictogrammers.com/library/mdi/)
-.
+* Icônes météo issues de [Material Design Icons](https://pictogrammers.com/library/mdi/).
 
 ---
 
 ## 🇬🇧 English Version
 
-### 📋 Overview
+### 1. 📋 Overview
 This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×300 px)** into a standalone smart weather station powered by **ESPHome** and **LVGL**. Weather data is fetched directly from the **OpenWeatherMap (One Call 3.0)** API.
 
-### ✨ Features
+### 2. ✨ Features
 * **Real-time Weather:** Current temperature, dynamic day/night weather icon, wind speed (km/h), and humidity percentage.
-* **Hourly Forecast:** 4-column forecast for +3h, +6h, +9h, and +12h or +1h, +2h, +3h, and +4h (time, weather icon, temperature, and probability of precipitation).
+* **Hourly Forecast:** 4-column forecast for `+3h, +6h, +9h, and +12h` or `+1h, +2h, +3h, and +4h` (time, weather icon, temperature, and probability of precipitation).
 * **Runtime Configuration in Home Assistant:** Change the city name, GPS coordinates (`latitude` / `longitude`), and OpenWeatherMap API key directly from the Home Assistant UI after the initial flash without recompiling the firmware (persistently stored in flash memory).
 * **Multi-page LVGL UI:** Switch between the main weather dashboard and a large full-screen clock using the physical buttons.
 * **Hardware Controls:**
@@ -99,7 +109,7 @@ This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×30
   * **Confirm Button (rotary encoder):** Trigger an immediate manual weather refresh.
 * **Scheduled Maintenance:** Automatic full-screen refresh every night at 03:00 AM.
 
-### 🔌 Hardware Pinout (ESP32-S3)
+### 3. 🔌 Hardware Pinout (ESP32-S3)
 
 | Component | Function | Pin (GPIO) |
 | :--- | :--- | :--- |
@@ -116,7 +126,7 @@ This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×30
 | | Confirm Button | `GPIO 5` |
 | | Rotary Encoder Pin A | `GPIO 6` |
 
-### 🚀 One-Click Quick Install (Web Flasher)
+### 4. 🚀 One-Click Quick Install (Web Flasher)
 Flash the firmware directly from your desktop browser (**Chrome** or **Edge**) with zero compilation required:
 
 👉 **[Open Web Installer (ESP Web Tools)](https://afer92.github.io/CrownPanelMeteoStation/)**
@@ -129,14 +139,14 @@ Flash the firmware directly from your desktop browser (**Chrome** or **Edge**) w
    ```
 4. Enter your **City Name**, **OpenWeatherMap API Key**, **Latitude**, and **Longitude** in the device's *Configuration* section.
 
-### ⚙️ Manual Setup (ESPHome Compile)
+### 5. ⚙️ Manual Setup (ESPHome Compile)
 
-#### 1. Prerequisites
-* An **Elecrow CrowPanel ESP32-S3 4.2" E-Paper** board (`4.20in-v1.2`).
+#### Prerequisites
+* An **[Elecrow CrowPanel ESP32-S3 E-Paper 4.2"](https://www.elecrow.com/crowpanel-esp32-4-2-e-paper-hmi-display-with-400-300-resolution-black-white-color-driven-by-spi-interface.html)** board (`4.20in-v1.2`). Ehttps://www.elecrow.com/crowpanel-esp32-4-2-e-paper-hmi-display-with-400-300-resolution-black-white-color-driven-by-spi-interface.html
 * A working **ESPHome** setup (Home Assistant add-on or CLI).
 * An **OpenWeatherMap** API key subscribed to **One Call API 3.0**.
 
-#### 2. Configure `secrets.yaml`
+#### Configure `secrets.yaml`
 Add the following entries to your ESPHome `secrets.yaml` file:
 
 ```yaml
@@ -152,13 +162,11 @@ owm_lat: "48.8966"   # Your city latitude
 owm_lon: "2.2567"    # Your city longitude
 ```
 
-#### 3. Flashing & Customization in Home Assistant
+#### Flashing & Customization in Home Assistant
 1. Download [`meteopanel.yaml`](meteopanel.yaml) and optionally set the initial `city_name` substitution at the top of the file.
 2. Compile and flash the firmware via USB for the initial setup (subsequent updates can be done wirelessly via OTA).
 3. Once added to **Home Assistant**, update your weather settings anytime directly from the device's *Configuration* section without recompiling.
 
-
-### 🙏 Credits
+### 6. 🙏 Credits
 * Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
-* Weather icons by [Material Design Icons](https://pictogrammers.com/library/mdi/)
-.
+* Weather icons by [Material Design Icons](https://pictogrammers.com/library/mdi/).
