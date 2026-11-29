@@ -142,7 +142,7 @@ Flash the firmware directly from your desktop browser (**Chrome** or **Edge**) w
 ### 5. ⚙️ Manual Setup (ESPHome Compile)
 
 #### Prerequisites
-* An **[Elecrow CrowPanel ESP32-S3 E-Paper 4.2"](https://www.elecrow.com/crowpanel-esp32-4-2-e-paper-hmi-display-with-400-300-resolution-black-white-color-driven-by-spi-interface.html)** board (`4.20in-v1.2`). Ehttps://www.elecrow.com/crowpanel-esp32-4-2-e-paper-hmi-display-with-400-300-resolution-black-white-color-driven-by-spi-interface.html
+* An **[Elecrow CrowPanel ESP32-S3 E-Paper 4.2"](https://www.elecrow.com/crowpanel-esp32-4-2-e-paper-hmi-display-with-400-300-resolution-black-white-color-driven-by-spi-interface.html)** board (`4.20in-v1.2`).
 * A working **ESPHome** setup (Home Assistant add-on or CLI).
 * An **OpenWeatherMap** API key subscribed to **One Call API 3.0**.
 
