@@ -13,6 +13,14 @@
 
 ## 🇫🇷 Version Française
 
+### 📑 Sommaire
+1. [📋 Présentation](#1--présentation)
+2. [✨ Fonctionnalités](#2--fonctionnalités)
+3. [🔌 Brochage Matériel (ESP32-S3)](#3--brochage-matériel-esp32-s3)
+4. [🚀 Installation Rapide en un Clic (Web Flasher)](#4--installation-rapide-en-un-clic-web-flasher)
+5. [⚙️ Installation Manuelle (Compilation ESPHome)](#5-️-installation-manuelle-compilation-esphome)
+6. [🙏 Crédits](#6--crédits)
+
 ### 1. 📋 Présentation
 Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4.2" (400×300 px)** en une station météo connectée et autonome sous **ESPHome** avec interface graphique **LVGL**. Les données météorologiques sont récupérées directement via l'API **OpenWeatherMap (One Call 3.0)**.
 
