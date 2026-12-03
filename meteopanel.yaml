@@ -72,7 +72,7 @@ deep_sleep:
   run_duration: 35s       # Sécurité max : s'endort après 35s même si le Wi-Fi ou l'API échoue
   sleep_duration: 30min   # Réveil toutes les 30 minutes
   wakeup_pin:
-    number: GPIO5         # Bouton Confirm : réveille l'écran et force une mise à jour
+    number: GPIO2         # Bouton Menu : réveille l'écran et force une mise à jour
     inverted: true
     mode:
       input: true
@@ -169,8 +169,6 @@ switch:
     restore_mode: RESTORE_DEFAULT_OFF
     on_turn_on:
       - deep_sleep.prevent: deep_sleep_control
-    on_turn_off:
-      - deep_sleep.enter: deep_sleep_control
 
 text:
   - platform: template
@@ -230,6 +228,7 @@ binary_sensor:
       number: 2
       mode: INPUT_PULLUP
       inverted: true
+      allow_other_uses: true
     id: btn_menu
     name: "Menu Button"
     on_press:
@@ -257,7 +256,6 @@ binary_sensor:
       number: 5
       mode: INPUT_PULLUP
       inverted: true
-      allow_other_uses: true
     id: btn_confirm
     name: "Rotary Confirm"
     on_press:
