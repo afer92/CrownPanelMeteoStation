@@ -66,6 +66,16 @@ Flashez le firmware directement depuis votre navigateur (**Chrome** ou **Edge**)
    ```
 4. Renseignez votre **Nom de ville**, **Clé API OpenWeatherMap**, **Latitude** et **Longitude** dans la section *Configuration* de l'appareil.
 
+### 🔋 Mode Batterie & Maintenance (Deep Sleep)
+
+Le firmware est optimisé pour fonctionner sur batterie en **veille profonde (`Deep Sleep`)** :
+* **Cycle automatique :** La station se réveille toutes les **30 minutes**, récupère la météo, rafraîchit l'écran e-Paper puis coupe son alimentation (`~8 à 12 s` d'activité).
+* **Réveil manuel :** Appuyez sur le **bouton Menu (`GPIO 2`)** pour réveiller l'écran et forcer une mise à jour immédiate.
+* **Maintenir l'écran éveillé (Mises à jour OTA / Configuration) :**
+  1. Dans **Home Assistant**, allez dans *Paramètres > Appareils et services > Entrées > + Créer une entrée > Interrupteur*.
+  2. Nommez-le **`ota_mod_crow`** (identifiant : `input_boolean.ota_mod_crow`).
+  3. Activez cet interrupteur sur **ON** avant de réveiller l'appareil (via le bouton **Menu**) : la station restera connectée indéfiniment tant que l'interrupteur est actif. Repassez-le sur **OFF** pour qu'elle se rendorme.
+
 ### 5. ⚙️ Installation Manuelle (Compilation ESPHome)
 
 #### Prérequis
@@ -154,6 +164,16 @@ Flash the firmware directly from your desktop browser (**Chrome** or **Edge**) w
    MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
    ```
 4. Enter your **City Name**, **OpenWeatherMap API Key**, **Latitude**, and **Longitude** in the device's *Configuration* section.
+
+### 🔋 Battery Mode & Maintenance (Deep Sleep)
+
+The firmware is optimized for battery operation using **Deep Sleep**:
+* **Automatic Cycle:** The station wakes up every **30 minutes**, fetches weather data, refreshes the e-Paper display, and powers down (`~8–12s` active time).
+* **Manual Wakeup:** Press the **Menu button (`GPIO 2`)** to wake the screen and trigger an immediate weather refresh.
+* **Keep Awake for OTA Updates / Configuration:**
+  1. In **Home Assistant**, go to *Settings > Devices & services > Helpers > + Create Helper > Toggle*.
+  2. Name it **`ota_mod_crow`** (entity ID: `input_boolean.ota_mod_crow`).
+  3. Turn this toggle **ON** before waking the device (using the **Menu** button): the station will stay awake and online indefinitely until you turn the toggle back **OFF**.
 
 ### 5. ⚙️ Manual Setup (ESPHome Compile)
 
