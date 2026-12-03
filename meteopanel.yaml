@@ -24,7 +24,8 @@ esphome:
         - delay: 500ms
   on_shutdown:
     then:
-      - switch.turn_off: epd_power
+      - switch.turn_off: epd_power  # Adaptez avec l'ID exact du switch/output lié au GPIO 7 dans meteopanel.yaml
+      - wifi.disable:
 
 external_components:
   - source: github://ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2@main
@@ -67,13 +68,15 @@ improv_serial:
 
 deep_sleep:
   id: deep_sleep_control
-  sleep_duration: 60min   # Réveil toutes les heures (ajustable)
+  run_duration: 30s       # Sécurité max : s'endort après 30s même si le Wi-Fi échoue
+  sleep_duration: 30min   # Réveil toutes les 30 minutes
   wakeup_pin:
-    number: GPIO5         # Permet un réveil manuel en appuyant sur le bouton Confirm
+    number: GPIO5         # Bouton Confirm : permet un réveil et une mise à jour manuelle immédiate
     inverted: true
     mode:
       input: true
       pullup: true
+    allow_other_uses: true
 
 http_request:
   id: http_client
@@ -242,12 +245,25 @@ binary_sensor:
       number: 5
       mode: INPUT_PULLUP
       inverted: true
+    allow_other_uses: true
     id: btn_confirm
     name: "Rotary Confirm"
     on_press:
       then:
         - logger.log: "Manual weather refresh"
         - script.execute: fetch_weather
+
+switch:
+  - platform: template
+    name: "Maintenir éveillé (OTA)"
+    id: prevent_deep_sleep
+    optimistic: true
+    # restore_mode: RESTORE_DEFAULT_OFF
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      - deep_sleep.prevent: deep_sleep_control
+    on_turn_off:
+      - deep_sleep.enter: deep_sleep_control
 
 sensor:
   - platform: rotary_encoder
@@ -924,6 +940,13 @@ script:
                             return true;
                           });
                         }
+                    - delay: 3s  # Laisse le temps à l'e-Paper de terminer son rafraîchissement physique
+                    - if:
+                        condition:
+                          switch.is_off: prevent_deep_sleep  # Vérifie que le mode maintenance OTA n'est pas actif
+                        then:
+                          - deep_sleep.enter: deep_sleep_control
+
           else:
             - logger.log: "WiFi pas encore connecte, attente..."
 
