@@ -24,7 +24,7 @@ esphome:
         - delay: 500ms
   on_shutdown:
     then:
-      - switch.turn_off: epd_power  # Adaptez avec l'ID exact du switch/output lié au GPIO 7 dans meteopanel.yaml
+      - switch.turn_off: epd_power
       - wifi.disable:
 
 external_components:
@@ -54,9 +54,10 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  fast_connect: true
   on_connect:
     then:
-      - delay: 2s
+      - delay: 1s
       - script.execute: fetch_weather
   ap:
     ssid: "CrowPanel Fallback"
@@ -68,10 +69,10 @@ improv_serial:
 
 deep_sleep:
   id: deep_sleep_control
-  run_duration: 30s       # Sécurité max : s'endort après 30s même si le Wi-Fi échoue
+  run_duration: 35s       # Sécurité max : s'endort après 35s même si le Wi-Fi ou l'API échoue
   sleep_duration: 30min   # Réveil toutes les 30 minutes
   wakeup_pin:
-    number: GPIO5         # Bouton Confirm : permet un réveil et une mise à jour manuelle immédiate
+    number: GPIO5         # Bouton Confirm : réveille l'écran et force une mise à jour
     inverted: true
     mode:
       input: true
@@ -160,6 +161,17 @@ switch:
     restore_mode: ALWAYS_ON
     internal: true
 
+  - platform: template
+    name: "Maintenir éveillé (OTA)"
+    id: prevent_deep_sleep
+    icon: "mdi:sleep-off"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - deep_sleep.prevent: deep_sleep_control
+    on_turn_off:
+      - deep_sleep.enter: deep_sleep_control
+
 text:
   - platform: template
     name: "Nom de la ville"
@@ -245,25 +257,13 @@ binary_sensor:
       number: 5
       mode: INPUT_PULLUP
       inverted: true
-    allow_other_uses: true
+      allow_other_uses: true
     id: btn_confirm
     name: "Rotary Confirm"
     on_press:
       then:
         - logger.log: "Manual weather refresh"
         - script.execute: fetch_weather
-
-switch:
-  - platform: template
-    name: "Maintenir éveillé (OTA)"
-    id: prevent_deep_sleep
-    optimistic: true
-    # restore_mode: RESTORE_DEFAULT_OFF
-    restore_mode: RESTORE_DEFAULT_ON
-    on_turn_on:
-      - deep_sleep.prevent: deep_sleep_control
-    on_turn_off:
-      - deep_sleep.enter: deep_sleep_control
 
 sensor:
   - platform: rotary_encoder
@@ -294,13 +294,6 @@ time:
   - platform: sntp
     id: sntp_time
     timezone: "Europe/Paris"
-    on_time:
-      - seconds: 0
-        minutes: 0
-        hours: 3
-        then:
-          - lambda: 'id(epd).force_full_update();'
-          - component.update: epd
 
 font:
   - file: "gfonts://Roboto@700"
@@ -381,7 +374,7 @@ display:
     clk_pin: 12
     mosi_pin: 11
     rotation: 0
-    full_update_every: 10
+    full_update_every: 1
     invert_colors: false
     auto_clear_enabled: false
     update_interval: never
@@ -844,36 +837,20 @@ lvgl:
             y: -2
             text: ""
 
-    # ==========================================
-    # PAGE 4 : HORLOGE GRAND FORMAT
-    # ==========================================
-    - id: page_clock
-      bg_color: 0xFFFFFF
-      scrollbar_mode: "OFF"
-      widgets:
-        - label:
-            align: CENTER
-            y: -15
-            id: lbl_clock_big
-            text_font: font_temp_big
-            text_color: 0x000000
-            text: "--:--"
-        - label:
-            align: BOTTOM_MID
-            y: -8
-            text_font: font_small
-            text_color: 0x000000
-            text: "MENU/BACK: pages | PRESS: refresh"
-            group: ui_group
-
 script:
   - id: fetch_weather
     then:
+      - wait_until:
+          condition:
+            and:
+              - wifi.connected:
+              - time.has_time:
+          timeout: 10s
       - if:
           condition:
             wifi.connected:
           then:
-            - logger.log: "WiFi OK -> Demarrage requete OWM..."
+            - logger.log: "WiFi & Heure OK -> Demarrage requete OWM..."
             - http_request.get:
                 url: !lambda |-
                   return "http://${owm_host}${owm_path}?lat=" + id(cfg_owm_lat).state +
@@ -940,22 +917,22 @@ script:
                             return true;
                           });
                         }
-                    - delay: 3s  # Laisse le temps à l'e-Paper de terminer son rafraîchissement physique
+                    - script.execute: update_ui
+                    - delay: 4s  # Laisse le temps à l'e-Paper de terminer son rafraîchissement complet
                     - if:
                         condition:
-                          switch.is_off: prevent_deep_sleep  # Vérifie que le mode maintenance OTA n'est pas actif
+                          switch.is_off: prevent_deep_sleep
                         then:
                           - deep_sleep.enter: deep_sleep_control
-
           else:
-            - logger.log: "WiFi pas encore connecte, attente..."
+            - logger.log: "WiFi non connecte, mise en veille..."
+            - if:
+                condition:
+                  switch.is_off: prevent_deep_sleep
+                then:
+                  - deep_sleep.enter: deep_sleep_control
 
-interval:
-  - interval: 10min
-    then:
-      - script.execute: fetch_weather
-
-  - interval: 10s
+  - id: update_ui
     then:
       - lambda: |-
           auto get_icon = [](int c, bool night) -> std::string {
@@ -983,7 +960,6 @@ interval:
           lv_label_set_text(id(lbl_topbar_time_12), time_buf);
           lv_label_set_text(id(lbl_topbar_time_4), time_buf);
           lv_label_set_text(id(lbl_topbar_time_d), time_buf);
-          lv_label_set_text(id(lbl_clock_big), time_buf);
 
           // Mise à jour Météo Actuelle (identique sur les 3 pages)
           std::string cur_ico = get_icon(id(cur_code), id(cur_is_night));
@@ -1028,7 +1004,7 @@ interval:
           lv_obj_t* fc4_tmp[4] = {id(lbl_fc4_temp_0), id(lbl_fc4_temp_1), id(lbl_fc4_temp_2), id(lbl_fc4_temp_3)};
           lv_obj_t* fc4_p[4] = {id(lbl_fc4_pop_0), id(lbl_fc4_pop_1), id(lbl_fc4_pop_2), id(lbl_fc4_pop_3)};
 
-          // Mise à jour colonnes 4j
+                    // Mise à jour colonnes 4j
           const char* days_fr[7] = {"Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"};
           lv_obj_t* fcd_d[4] = {id(lbl_d0_day), id(lbl_d1_day), id(lbl_d2_day), id(lbl_d3_day)};
           lv_obj_t* fcd_i[4] = {id(lbl_d0_icon), id(lbl_d1_icon), id(lbl_d2_icon), id(lbl_d3_icon)};
