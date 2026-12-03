@@ -22,6 +22,9 @@ esphome:
       then:
         - switch.turn_on: epd_power
         - delay: 500ms
+  on_shutdown:
+    then:
+      - switch.turn_off: epd_power
 
 external_components:
   - source: github://ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2@main
@@ -61,6 +64,16 @@ wifi:
 captive_portal:
 
 improv_serial:
+
+deep_sleep:
+  id: deep_sleep_control
+  sleep_duration: 60min   # Réveil toutes les heures (ajustable)
+  wakeup_pin:
+    number: GPIO5         # Permet un réveil manuel en appuyant sur le bouton Confirm
+    inverted: true
+    mode:
+      input: true
+      pullup: true
 
 http_request:
   id: http_client
