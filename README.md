@@ -31,7 +31,7 @@ Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4
 * **Navigation multi-pages (LVGL) :** Bascule entre la page météo principale et une page horloge grand format via les boutons physiques.
 * **Contrôles physiques :**
   * **Bouton Menu (appui court) :** Page suivante.
-  * **Bouton Menu (appui long > 1s) :** Rafraîchissement complet de l'écran e-Paper (nettoyage des traces fantômes).
+  * **Bouton Menu (`GPIO 2`) :** Réveille la station (en mode veille) puis fait défiler les pages (appui court) ou force un rafraîchissement complet de l'écran (appui long > 1s en mode éveillé).
   * **Bouton Back :** Page précédente.
   * **Bouton Confirm (encodeur rotatif) :** Mise à jour manuelle immédiate des données météo.
 * **Maintenance automatique :** Rafraîchissement complet automatique programmé chaque nuit à 03h00.
@@ -130,7 +130,7 @@ This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×30
 * **Multi-page LVGL UI:** Switch between the main weather dashboard and a large full-screen clock using the physical buttons.
 * **Hardware Controls:**
   * **Menu Button (short press):** Next page.
-  * **Menu Button (long press > 1s):** Force full e-Paper refresh (clears ghosting).
+  * **Menu Button (`GPIO 2`):** Wakes up the station from deep sleep, then navigates pages on a short press or triggers a full e-Paper refresh on a long press (> 1s) when awake.
   * **Back Button:** Previous page.
   * **Confirm Button (rotary encoder):** Trigger an immediate manual weather refresh.
 * **Scheduled Maintenance:** Automatic full-screen refresh every night at 03:00 AM.
