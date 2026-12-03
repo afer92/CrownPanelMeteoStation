@@ -69,7 +69,6 @@ improv_serial:
 
 deep_sleep:
   id: deep_sleep_control
-  run_duration: 35s       # Sécurité max : s'endort après 35s même si le Wi-Fi ou l'API échoue
   sleep_duration: 30min   # Réveil toutes les 30 minutes
   wakeup_pin:
     number: GPIO2         # Bouton Menu : réveille l'écran et force une mise à jour
@@ -161,15 +160,6 @@ switch:
     restore_mode: ALWAYS_ON
     internal: true
 
-  - platform: template
-    name: "Maintenir éveillé (OTA)"
-    id: prevent_deep_sleep
-    icon: "mdi:sleep-off"
-    optimistic: true
-    restore_mode: RESTORE_DEFAULT_OFF
-    on_turn_on:
-      - deep_sleep.prevent: deep_sleep_control
-
 text:
   - platform: template
     name: "Nom de la ville"
@@ -251,6 +241,12 @@ binary_sensor:
     on_press:
       then:
         - lvgl.page.previous:
+    on_click:
+      min_length: 1000ms
+      max_length: 5000ms
+      then:
+        - logger.log: "Appui long Back : Deep Sleep bloque pour OTA"
+        # - switch.turn_on: prevent_deep_sleep
   - platform: gpio
     pin:
       number: 5
@@ -262,7 +258,23 @@ binary_sensor:
       then:
         - logger.log: "Manual weather refresh"
         - script.execute: fetch_weather
-
+    
+  - platform: homeassistant
+    id: prevent_deep_sleep
+    entity_id: input_boolean.ota_mod_crow
+    internal: true
+    on_state:
+      then:
+        - if:
+            condition:
+              binary_sensor.is_on: prevent_deep_sleep
+            then:
+              - logger.log: "Mode maintenance HA actif : Deep Sleep desactive"
+              - deep_sleep.prevent: deep_sleep_control
+            else:
+              - logger.log: "Mode maintenance HA desactive : autorisation veille"
+              - deep_sleep.allow: deep_sleep_control
+          
 sensor:
   - platform: rotary_encoder
     id: knob
@@ -919,14 +931,14 @@ script:
                     - delay: 4s  # Laisse le temps à l'e-Paper de terminer son rafraîchissement complet
                     - if:
                         condition:
-                          switch.is_off: prevent_deep_sleep
+                          binary_sensor.is_off: prevent_deep_sleep
                         then:
                           - deep_sleep.enter: deep_sleep_control
           else:
             - logger.log: "WiFi non connecte, mise en veille..."
             - if:
                 condition:
-                  switch.is_off: prevent_deep_sleep
+                  binary_sensor.is_off: prevent_deep_sleep
                 then:
                   - deep_sleep.enter: deep_sleep_control
 
