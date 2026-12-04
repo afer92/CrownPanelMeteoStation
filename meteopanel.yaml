@@ -1,7 +1,5 @@
-# This example demonstrates how to use custom components
 # CrowPanel 4.2" E-Paper Weather Dashboard (12h, 4h & 4d forecast pages)
-# and LVGL to build a full weather dashboard with OpenWeatherMap
-# on the CrowPanel 5.79" E-Paper display.
+# Built with ESPHome, LVGL and OpenWeatherMap One Call 3.0
 
 substitutions:
   owm_api_key: !secret owm_api_key
@@ -88,6 +86,9 @@ globals:
   - id: cur_temp
     type: float
     initial_value: "0"
+  - id: cur_feels_like
+    type: float
+    initial_value: "0"
   - id: cur_code
     type: int
     initial_value: "0"
@@ -96,6 +97,9 @@ globals:
     initial_value: "0"
   - id: cur_wind
     type: float
+    initial_value: "0"
+  - id: cur_pressure
+    type: int
     initial_value: "0"
   - id: cur_is_night
     type: bool
@@ -163,20 +167,6 @@ switch:
     restore_mode: ALWAYS_ON
     internal: true
 
-number:
-  - platform: template
-    name: "Durée de veille"
-    id: cfg_sleep_duration
-    icon: "mdi:timer-sand"
-    entity_category: config
-    unit_of_measurement: "min"
-    min_value: 5
-    max_value: 240
-    step: 5
-    initial_value: 30
-    optimistic: true
-    restore_value: true
-
 select:
   - platform: template
     name: "Langue d'affichage"
@@ -192,7 +182,21 @@ select:
     on_value:
       then:
         - script.execute: update_ui
-    
+
+number:
+  - platform: template
+    name: "Durée de veille"
+    id: cfg_sleep_duration
+    icon: "mdi:timer-sand"
+    entity_category: config
+    unit_of_measurement: "min"
+    min_value: 5
+    max_value: 240
+    step: 5
+    initial_value: 30
+    optimistic: true
+    restore_value: true
+
 text:
   - platform: template
     name: "Nom de la ville"
@@ -205,15 +209,7 @@ text:
     initial_value: "${city_name}"
     on_value:
       then:
-        - lvgl.label.update:
-            id: lbl_topbar_left_12
-            text: !lambda 'return x;'
-        - lvgl.label.update:
-            id: lbl_topbar_left_4
-            text: !lambda 'return x + " (4h)";'
-        - lvgl.label.update:
-            id: lbl_topbar_left_d
-            text: !lambda 'return x + " (4j)";'
+        - script.execute: update_ui
 
   - platform: template
     name: "Clé API OpenWeatherMap"
@@ -369,6 +365,10 @@ font:
     id: font_body
     size: 18
     bpp: 1
+  - file: "gfonts://Roboto@500"
+    id: font_feels
+    size: 15
+    bpp: 1
   - file: "gfonts://Roboto"
     id: font_small
     size: 13
@@ -423,6 +423,16 @@ font:
       - "\U000F0592"
       - "\U000F059D"
       - "\U000F067F"
+  - file:
+      type: web
+      url: "https://${mdi_host}/${mdi_repo}/${mdi_file}"
+    id: icon_xs
+    size: 20
+    bpp: 1
+    glyphs:
+      - "\U000F059D"   # mdi:weather-windy (vent)
+      - "\U000F058E"   # mdi:water-percent (humidité)
+      - "\U000F029A"   # mdi:gauge (pression)
 
 display:
   - platform: crowpanel_epaper
@@ -479,32 +489,68 @@ lvgl:
       # Météo actuelle unique
       - label:
           id: lbl_cur_icon
-          x: 22
+          x: 16
           y: 56
           text_font: icon_big
           text_color: 0x000000
           text: "\U000F0595"
       - label:
           id: lbl_cur_temp
-          x: 132
-          y: 56
+          x: 112
+          y: 48
           text_font: font_temp_big
           text_color: 0x000000
           text: "--°"
       - label:
+          id: lbl_cur_feels
+          x: 114
+          y: 128
+          text_font: font_feels
+          text_color: 0x000000
+          text: "Ressenti --°"
+
+      # Bloc Vent + Humidité + Pression avec icônes
+      - label:
+          x: 266
+          y: 56
+          text_font: icon_xs
+          text_color: 0x000000
+          text: "\U000F059D"
+      - label:
           id: lbl_cur_wind
-          x: 282
-          y: 72
+          x: 292
+          y: 56
           text_font: font_body
           text_color: 0x000000
           text: "-- km/h"
+
+      - label:
+          x: 266
+          y: 88
+          text_font: icon_xs
+          text_color: 0x000000
+          text: "\U000F058E"
       - label:
           id: lbl_cur_hum
-          x: 282
-          y: 104
+          x: 292
+          y: 88
           text_font: font_body
           text_color: 0x000000
           text: "--%"
+
+      - label:
+          x: 266
+          y: 120
+          text_font: icon_xs
+          text_color: 0x000000
+          text: "\U000F029A"
+      - label:
+          id: lbl_cur_pres
+          x: 292
+          y: 120
+          text_font: font_body
+          text_color: 0x000000
+          text: "---- hPa"
 
       # Séparateurs natifs uniques
       - line: {styles: style_sep, points: [[0, 166], [400, 166]]}
@@ -816,8 +862,10 @@ script:
                           json::parse_json(body, [](JsonObject root) -> bool {
                             auto current = root["current"];
                             id(cur_temp) = current["temp"].as<float>();
+                            id(cur_feels_like) = current["feels_like"].as<float>();
                             id(cur_humidity) = current["humidity"].as<int>();
                             id(cur_wind) = current["wind_speed"].as<float>() * 3.6f;
+                            id(cur_pressure) = current["pressure"].as<int>();
                             id(cur_code) = current["weather"][0]["id"].as<int>();
                             std::string ico = current["weather"][0]["icon"].as<std::string>();
                             id(cur_is_night) = (ico.find('n') != std::string::npos);
@@ -920,7 +968,7 @@ script:
           lv_label_set_text(id(lbl_topbar_left_12), id(cfg_city_name).state.c_str());
           lv_label_set_text(id(lbl_topbar_left_4), (id(cfg_city_name).state + " (4h)").c_str());
           lv_label_set_text(id(lbl_topbar_left_d), (id(cfg_city_name).state + (is_en ? " (4d)" : " (4j)")).c_str());
-          
+
           lv_label_set_text(id(lbl_topbar_time_12), time_buf);
           lv_label_set_text(id(lbl_topbar_time_4), time_buf);
           lv_label_set_text(id(lbl_topbar_time_d), time_buf);
@@ -933,17 +981,26 @@ script:
           std::string cur_ico = get_icon(id(cur_code), id(cur_is_night));
           lv_label_set_text(id(lbl_cur_icon), cur_ico.c_str());
 
-          if (!id(weather_valid)) return;
+          if (!id(weather_valid)) {
+            lv_label_set_text(id(lbl_cur_feels), is_en ? "Feels --°" : "Ressenti --°");
+            return;
+          }
 
           char buf[24];
           snprintf(buf, sizeof(buf), "%.0f°", id(cur_temp));
           lv_label_set_text(id(lbl_cur_temp), buf);
+
+          snprintf(buf, sizeof(buf), is_en ? "Feels %.0f°" : "Ressenti %.0f°", id(cur_feels_like));
+          lv_label_set_text(id(lbl_cur_feels), buf);
 
           snprintf(buf, sizeof(buf), "%.0f km/h", id(cur_wind));
           lv_label_set_text(id(lbl_cur_wind), buf);
 
           snprintf(buf, sizeof(buf), "%d%%", id(cur_humidity));
           lv_label_set_text(id(lbl_cur_hum), buf);
+
+          snprintf(buf, sizeof(buf), "%d hPa", id(cur_pressure));
+          lv_label_set_text(id(lbl_cur_pres), buf);
 
           if (id(last_update_hour) >= 0) {
             snprintf(buf, sizeof(buf), "Upd %02d:%02d", id(last_update_hour), id(last_update_min));
@@ -997,4 +1054,3 @@ script:
             snprintf(buf, sizeof(buf), "%d%%", id(fcd_pops)[i]);
             lv_label_set_text(fcd_p[i], buf);
           }
-
