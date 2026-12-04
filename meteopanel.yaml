@@ -328,15 +328,6 @@ time:
     timezone: "Europe/Paris"
 
 interval:
-  - interval: 30min
-    then:
-      - if:
-          condition:
-            binary_sensor.is_on: prevent_deep_sleep
-          then:
-            - logger.log: "Mode eveille actif : mise a jour meteo periodique (30 min)"
-            - script.execute: fetch_weather
-
   - interval: 1min
     then:
       - if:
