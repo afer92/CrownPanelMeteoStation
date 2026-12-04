@@ -30,7 +30,7 @@ jobs:
         run: pip install pillow
 
       - name: Run preview script
-        run: python generate_preview.py
+        run: python docs/generate_preview.py
 
       - name: Commit and push generated images
         run: |
