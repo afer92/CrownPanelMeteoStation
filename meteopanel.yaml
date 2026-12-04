@@ -177,6 +177,22 @@ number:
     optimistic: true
     restore_value: true
 
+select:
+  - platform: template
+    name: "Langue d'affichage"
+    id: cfg_language
+    icon: "mdi:translate"
+    entity_category: config
+    options:
+      - "Français"
+      - "English"
+    initial_option: "Français"
+    optimistic: true
+    restore_value: true
+    on_value:
+      then:
+        - script.execute: update_ui
+    
 text:
   - platform: template
     name: "Nom de la ville"
@@ -591,7 +607,7 @@ lvgl:
               - label: {id: lbl_fc12_temp_3, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc12_pop_3, text_font: font_body, text_color: 0x000000, text: "--%"}
 
-        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "View/Vue 12h (step/pas 3h)"}
+        - label: {id: lbl_footer_12, text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "Vue 12h (pas 3h)"}
 
     # ==========================================
     # PAGE 2 : PREVISIONS SUR 4H (+1/+2/+3/+4)
@@ -677,7 +693,7 @@ lvgl:
               - label: {id: lbl_fc4_temp_3, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc4_pop_3, text_font: font_body, text_color: 0x000000, text: "--%"}
 
-        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "View/Vue 4h (step/pas 1h)"}
+        - label: {id: lbl_footer_4, text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "Vue 4h (pas 1h)"}
 
     # ==========================================
     # PAGE 3 : PREVISIONS SUR 4J (J+1/J+2/J+3/J+4)
@@ -763,7 +779,7 @@ lvgl:
               - label: {id: lbl_d3_temp, text_font: font_temp_sm, text_color: 0x000000, text: "--/--°"}
               - label: {id: lbl_d3_pop, text_font: font_body, text_color: 0x000000, text: "--%"}
 
-        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "View/Vue 4j (J+1..J+4)"}
+        - label: {id: lbl_footer_d, text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "Vue 4j (J+1..J+4)"}
 
 
 script:
@@ -880,6 +896,8 @@ script:
   - id: update_ui
     then:
       - lambda: |-
+          bool is_en = (id(cfg_language).current_option() == "English");
+
           auto get_icon = [](int c, bool night) -> std::string {
             if (c >= 200 && c < 300) return "\U000F0593";
             if (c >= 300 && c < 400) return "\U000F0597";
@@ -898,13 +916,18 @@ script:
             snprintf(time_buf, sizeof(time_buf), "%02d:%02d", t.hour, t.minute);
           }
 
-          // Mise à jour Heures & Villes sur les 3 en-têtes
+          // Mise à jour Heures, Villes & Pieds de page selon la langue
           lv_label_set_text(id(lbl_topbar_left_12), id(cfg_city_name).state.c_str());
           lv_label_set_text(id(lbl_topbar_left_4), (id(cfg_city_name).state + " (4h)").c_str());
-          lv_label_set_text(id(lbl_topbar_left_d), (id(cfg_city_name).state + " (4j)").c_str());
+          lv_label_set_text(id(lbl_topbar_left_d), (id(cfg_city_name).state + (is_en ? " (4d)" : " (4j)")).c_str());
+          
           lv_label_set_text(id(lbl_topbar_time_12), time_buf);
           lv_label_set_text(id(lbl_topbar_time_4), time_buf);
           lv_label_set_text(id(lbl_topbar_time_d), time_buf);
+
+          lv_label_set_text(id(lbl_footer_12), is_en ? "View 12h (step 3h)" : "Vue 12h (pas 3h)");
+          lv_label_set_text(id(lbl_footer_4), is_en ? "View 4h (step 1h)" : "Vue 4h (pas 1h)");
+          lv_label_set_text(id(lbl_footer_d), is_en ? "View 4d (D+1..D+4)" : "Vue 4j (J+1..J+4)");
 
           // Mise à jour Météo Actuelle (unique grâce au top_layer)
           std::string cur_ico = get_icon(id(cur_code), id(cur_is_night));
@@ -941,6 +964,9 @@ script:
 
           // Mise à jour colonnes 4j
           const char* days_fr[7] = {"Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"};
+          const char* days_en[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+          const char** days = is_en ? days_en : days_fr;
+
           lv_obj_t* fcd_d[4] = {id(lbl_d0_day), id(lbl_d1_day), id(lbl_d2_day), id(lbl_d3_day)};
           lv_obj_t* fcd_i[4] = {id(lbl_d0_icon), id(lbl_d1_icon), id(lbl_d2_icon), id(lbl_d3_icon)};
           lv_obj_t* fcd_tmp[4] = {id(lbl_d0_temp), id(lbl_d1_temp), id(lbl_d2_temp), id(lbl_d3_temp)};
@@ -964,10 +990,11 @@ script:
             lv_label_set_text(fc4_p[i], buf);
 
             int wday = id(fcd_wdays)[i];
-            lv_label_set_text(fcd_d[i], (wday >= 0 && wday < 7) ? days_fr[wday] : "---");
+            lv_label_set_text(fcd_d[i], (wday >= 0 && wday < 7) ? days[wday] : "---");
             lv_label_set_text(fcd_i[i], get_icon(id(fcd_codes)[i], false).c_str());
             snprintf(buf, sizeof(buf), "%.0f/%.0f°", id(fcd_tmax)[i], id(fcd_tmin)[i]);
             lv_label_set_text(fcd_tmp[i], buf);
             snprintf(buf, sizeof(buf), "%d%%", id(fcd_pops)[i]);
             lv_label_set_text(fcd_p[i], buf);
           }
+
