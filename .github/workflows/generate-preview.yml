@@ -1,0 +1,41 @@
+name: Generate E-Paper Preview
+
+on:
+  # Déclenchement manuel depuis l'onglet "Actions" de GitHub
+  workflow_dispatch:
+  # Déclenchement automatique lors d'une modification du script ou du YAML
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/generate_preview.py'
+      - 'meteopanel.yaml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Run preview script
+        run: python generate_preview.py
+
+      - name: Commit and push generated images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add docs/
+          git diff --staged --quiet || git commit -m "docs: update e-paper preview screenshots"
+          git push
