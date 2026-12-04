@@ -896,7 +896,7 @@ script:
   - id: update_ui
     then:
       - lambda: |-
-          bool is_en = (id(cfg_language).current_option() == "English");
+          bool is_en = (id(cfg_language).active_index().value_or(0) == 1);
 
           auto get_icon = [](int c, bool night) -> std::string {
             if (c >= 200 && c < 300) return "\U000F0593";
