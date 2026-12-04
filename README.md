@@ -64,17 +64,17 @@ Flashez le firmware directement depuis votre navigateur (**Chrome** ou **Edge**)
    ```text
    MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
    ```
-4. Renseignez votre **Nom de ville**, **Clé API OpenWeatherMap**, **Latitude** et **Longitude** dans la section *Configuration* de l'appareil.
+4. Renseignez votre **Nom de ville**, **Clé API OpenWeatherMap**, **Latitude**, **Longitude** et ajustez si besoin la **Durée de veille** dans la section *Configuration* de l'appareil.
 
 ### 🔋 Mode Batterie & Maintenance (Deep Sleep)
 
-Le firmware est optimisé pour fonctionner sur batterie en **veille profonde (`Deep Sleep`)** :
-* **Cycle automatique :** La station se réveille toutes les **30 minutes**, récupère la météo, rafraîchit l'écran e-Paper puis coupe son alimentation (`~8 à 12 s` d'activité).
+Le firmware est optimisé pour fonctionner sur batterie en **veille profonde (`Deep Sleep`)**, tout en restant utilisable en continu sur secteur :
+* **Cycle automatique configurable :** Par défaut, la station se réveille toutes les **30 minutes**, récupère la météo, rafraîchit l'écran e-Paper puis coupe son alimentation (`~8 à 12 s` d'activité). Cet intervalle est réglable de **5 à 240 minutes** directement depuis Home Assistant via le curseur **Durée de veille**.
 * **Réveil manuel :** Appuyez sur le **bouton Menu (`GPIO 2`)** pour réveiller l'écran et forcer une mise à jour immédiate.
-* **Maintenir l'écran éveillé (Mises à jour OTA / Configuration) :**
+* **Maintenir l'écran éveillé (Mises à jour OTA / Utilisation sur secteur) :**
   1. Dans **Home Assistant**, allez dans *Paramètres > Appareils et services > Entrées > + Créer une entrée > Interrupteur*.
   2. Nommez-le **`ota_mod_crow`** (identifiant : `input_boolean.ota_mod_crow`).
-  3. Activez cet interrupteur sur **ON** avant de réveiller l'appareil (via le bouton **Menu**) : la station restera connectée indéfiniment tant que l'interrupteur est actif. Repassez-le sur **OFF** pour qu'elle se rendorme.
+  3. Activez cet interrupteur sur **ON** avant de réveiller l'appareil (via le bouton **Menu**) : la station restera connectée indéfiniment et actualisera automatiquement la météo selon la *Durée de veille* configurée. Repassez-le sur **OFF** pour qu'elle se rendorme immédiatement.
 
 ### 5. ⚙️ Installation Manuelle (Compilation ESPHome)
 
@@ -163,17 +163,17 @@ Flash the firmware directly from your desktop browser (**Chrome** or **Edge**) w
    ```text
    MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
    ```
-4. Enter your **City Name**, **OpenWeatherMap API Key**, **Latitude**, and **Longitude** in the device's *Configuration* section.
+4. Enter your **City Name**, **OpenWeatherMap API Key**, **Latitude**, **Longitude**, and optionally adjust the **Durée de veille** (Sleep Duration) in the device's *Configuration* section.
 
 ### 🔋 Battery Mode & Maintenance (Deep Sleep)
 
-The firmware is optimized for battery operation using **Deep Sleep**:
-* **Automatic Cycle:** The station wakes up every **30 minutes**, fetches weather data, refreshes the e-Paper display, and powers down (`~8–12s` active time).
+The firmware is optimized for battery operation using **Deep Sleep**, while also supporting continuous mains-powered operation:
+* **Configurable Automatic Cycle:** By default, the station wakes up every **30 minutes**, fetches weather data, refreshes the e-Paper display, and powers down (`~8–12s` active time). This interval can be adjusted from **5 to 240 minutes** directly in Home Assistant using the **Durée de veille** slider.
 * **Manual Wakeup:** Press the **Menu button (`GPIO 2`)** to wake the screen and trigger an immediate weather refresh.
-* **Keep Awake for OTA Updates / Configuration:**
+* **Keep Awake for OTA Updates / Mains Operation:**
   1. In **Home Assistant**, go to *Settings > Devices & services > Helpers > + Create Helper > Toggle*.
   2. Name it **`ota_mod_crow`** (entity ID: `input_boolean.ota_mod_crow`).
-  3. Turn this toggle **ON** before waking the device (using the **Menu** button): the station will stay awake and online indefinitely until you turn the toggle back **OFF**.
+  3. Turn this toggle **ON** before waking the device (using the **Menu** button): the station will stay awake and online indefinitely, periodically refreshing weather data according to your configured *Durée de veille*. Turn the toggle back **OFF** to put it back to sleep immediately.
 
 ### 5. ⚙️ Manual Setup (ESPHome Compile)
 
