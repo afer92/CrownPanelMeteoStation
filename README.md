@@ -7,7 +7,9 @@
 
 [🇫🇷 Version Française](#-version-française) | [🇬🇧 English Version](#-english-version)
 
-![Aperçu de la Station Météo e-Paper / Crown Panel Meteo Station](docs/screen_fr.jpg)
+| Vue 12h (pas 3h) / 12h View | Vue 4h (pas 1h) / 4h View | Vue 4j (J+1..J+4) / 4d View |
+| :---: | :---: | :---: |
+| ![Vue 12h](docs/screen_12h.jpg) | ![Vue 4h](docs/screen_4h.jpg) | ![Vue 4j](docs/screen_4d.jpg) |
 
 ---
 
