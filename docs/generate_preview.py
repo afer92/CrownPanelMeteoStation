@@ -102,7 +102,7 @@ pages = [
     # --- VERSION FRANÇAISE ---
     {
         "filename": "screen_12h.jpg",
-        "title_left": "Courbevoie",
+        "title_left": "Bordeaux",
         "feels_text": "Ressenti 9°",
         "footer_left": "Vue 12h (pas 3h)",
         "columns": [
@@ -114,7 +114,7 @@ pages = [
     },
     {
         "filename": "screen_4h.jpg",
-        "title_left": "Courbevoie (4h)",
+        "title_left": "Bordeaux (4h)",
         "feels_text": "Ressenti 9°",
         "footer_left": "Vue 4h (pas 1h)",
         "columns": [
@@ -126,7 +126,7 @@ pages = [
     },
     {
         "filename": "screen_4d.jpg",
-        "title_left": "Courbevoie (4j)",
+        "title_left": "Bordeaux (4j)",
         "feels_text": "Ressenti 9°",
         "footer_left": "Vue 4j (J+1..J+4)",
         "columns": [
