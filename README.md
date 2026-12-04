@@ -7,7 +7,7 @@
 
 [🇫🇷 Version Française](#-version-française) | [🇬🇧 English Version](#-english-version)
 
-| Vue 12h (pas 3h) / 12h View | Vue 4h (pas 1h) / 4h View | Vue 4j (J+1..J+4) / 4d View |
+| Vue 12h (pas 3h) | Vue 4h (pas 1h) | Vue 4j (J+1..J+4) |
 | :---: | :---: | :---: |
 | ![Vue 12h](docs/screen_12h.jpg) | ![Vue 4h](docs/screen_4h.jpg) | ![Vue 4j](docs/screen_4d.jpg) |
 
@@ -26,7 +26,7 @@
 ### 1. 📋 Présentation
 Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4.2" (400×300 px)** en une station météo connectée et autonome sous **ESPHome** avec interface graphique **LVGL**. Les données météorologiques sont récupérées directement via l'API **OpenWeatherMap (One Call 3.0)**.
 
-### ✨ Fonctionnalités
+### 2. ✨ Fonctionnalités
 
 * **Trois vues météo navigables** :
   * **Vue 12h** : Prévisions par pas de 3 heures (`+3h`, `+6h`, `+9h`, `+12h`).
@@ -69,7 +69,7 @@ Flashez le firmware directement depuis votre navigateur (**Chrome** ou **Edge**)
    ```text
    MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
    ```
-4. Renseignez votre **Nom de ville**, **Clé API OpenWeatherMap**, **Latitude**, **Longitude** et ajustez si besoin la **Durée de veille** dans la section *Configuration* de l'appareil.
+4. Renseignez votre **Nom de ville**, **Clé API OpenWeatherMap**, **Latitude**, **Longitude**, choisissez la **Langue d'affichage** (`Français` / `English`) et ajustez si besoin la **Durée de veille** dans la section *Configuration* de l'appareil.
 
 ### 🔋 Mode Batterie & Maintenance (Deep Sleep)
 
@@ -107,7 +107,7 @@ owm_lon: "2.2567"    # Longitude de votre ville
 #### Flashage & Personnalisation dans Home Assistant
 1. Téléchargez le fichier [`meteopanel.yaml`](meteopanel.yaml) et ajustez si besoin la valeur initiale de `city_name` en haut du fichier.
 2. Compilez et téléversez le firmware sur votre CrowPanel via USB lors du premier flashage (les mises à jour suivantes pourront se faire en OTA).
-3. Une fois ajouté dans **Home Assistant**, modifiez vos paramètres météo à tout moment depuis la section *Configuration* de l'appareil sans recompiler.
+3. Une fois ajouté dans **Home Assistant**, modifiez vos paramètres météo et la langue d'affichage à tout moment depuis la section *Configuration* de l'appareil sans recompiler.
 
 ### 6. 🙏 Crédits
 * Basé sur le composant externe LVGL pour CrowPanel : [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
@@ -117,7 +117,9 @@ owm_lon: "2.2567"    # Longitude de votre ville
 
 ## 🇬🇧 English Version
 
-![Overview of the e-Paper Weather Station / Crown Panel Meteo Station](docs/screen_uk.jpg)
+| 12h View (step 3h) | 4h View (step 1h) | 4d View (D+1..D+4) |
+| :---: | :---: | :---: |
+| ![12h View](docs/screen_en_12h.jpg) | ![4h View](docs/screen_en_4h.jpg) | ![4d View](docs/screen_en_4d.jpg) |
 
 ### 📑 Table of Contents
 1. [📋 Overview](#1--overview)
@@ -130,7 +132,7 @@ owm_lon: "2.2567"    # Longitude de votre ville
 ### 1. 📋 Overview
 This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×300 px)** into a standalone smart weather station powered by **ESPHome** and **LVGL**. Weather data is fetched directly from the **OpenWeatherMap (One Call 3.0)** API.
 
-### ✨ Features
+### 2. ✨ Features
 
 * **Three Navigable Forecast Views**:
   * **12h View**: 3-hour step forecast (`+3h`, `+6h`, `+9h`, `+12h`).
@@ -173,7 +175,7 @@ Flash the firmware directly from your desktop browser (**Chrome** or **Edge**) w
    ```text
    MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
    ```
-4. Enter your **City Name**, **OpenWeatherMap API Key**, **Latitude**, **Longitude**, and optionally adjust the **Durée de veille** (Sleep Duration) in the device's *Configuration* section.
+4. Enter your **City Name**, **OpenWeatherMap API Key**, **Latitude**, **Longitude**, select your **Display Language** (`Français` / `English`), and optionally adjust the **Durée de veille** (Sleep Duration) in the device's *Configuration* section.
 
 ### 🔋 Battery Mode & Maintenance (Deep Sleep)
 
@@ -211,7 +213,7 @@ owm_lon: "2.2567"    # Your city longitude
 #### Flashing & Customization in Home Assistant
 1. Download [`meteopanel.yaml`](meteopanel.yaml) and optionally set the initial `city_name` substitution at the top of the file.
 2. Compile and flash the firmware via USB for the initial setup (subsequent updates can be done wirelessly via OTA).
-3. Once added to **Home Assistant**, update your weather settings anytime directly from the device's *Configuration* section without recompiling.
+3. Once added to **Home Assistant**, update your weather settings and display language anytime directly from the device's *Configuration* section without recompiling.
 
 ### 6. 🙏 Credits
 * Based on the CrowPanel LVGL external component: [ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2](https://github.com/ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2).
