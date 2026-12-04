@@ -7,7 +7,7 @@
 
 [🇫🇷 Version Française](#-version-française) | [🇬🇧 English Version](#-english-version)
 
-![Aperçu de la Station Météo e-Paper / Crown Panel Meteo Station](docs/screen.jpg)
+![Aperçu de la Station Météo e-Paper / Crown Panel Meteo Station](docs/screen_fr.jpg)
 
 ---
 
