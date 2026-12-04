@@ -24,17 +24,20 @@
 ### 1. 📋 Présentation
 Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4.2" (400×300 px)** en une station météo connectée et autonome sous **ESPHome** avec interface graphique **LVGL**. Les données météorologiques sont récupérées directement via l'API **OpenWeatherMap (One Call 3.0)**.
 
-### 2. ✨ Fonctionnalités
-* **Météo en temps réel :** Température actuelle, icône météo dynamique (jour/nuit), vitesse du vent (km/h) et taux d'humidité.
-* **Prévisions horaires :** Affichage sur 4 colonnes des prévisions à `+3h, +6h, +9h et +12h` ou `+1h, +2h, +3h et +4h` ou `J+1 à J+4` (heure, icône, température et probabilité de précipitation).
-* **Configuration dynamique dans Home Assistant :** Modification directe du nom de la ville, des coordonnées GPS (`latitude` / `longitude`) et de la clé API OpenWeatherMap depuis l'interface Home Assistant après le premier flashage, sans recompiler le firmware (sauvegarde persistante en mémoire flash).
-* **Navigation multi-pages (LVGL) :** Bascule entre la page météo principale et une page horloge grand format via les boutons physiques.
-* **Contrôles physiques :**
-  * **Bouton Menu (appui court) :** Page suivante.
-  * **Bouton Menu (`GPIO 2`) :** Réveille la station (en mode veille) puis fait défiler les pages (appui court) ou force un rafraîchissement complet de l'écran (appui long > 1s en mode éveillé).
-  * **Bouton Back :** Page précédente.
-  * **Bouton Confirm (encodeur rotatif) :** Mise à jour manuelle immédiate des données météo.
-* **Maintenance automatique :** Rafraîchissement complet automatique programmé chaque nuit à 03h00.
+### ✨ Fonctionnalités
+
+* **Trois vues météo navigables** :
+  * **Vue 12h** : Prévisions par pas de 3 heures (`+3h`, `+6h`, `+9h`, `+12h`).
+  * **Vue 4h** : Prévisions horaires détaillées (`+1h`, `+2h`, `+3h`, `+4h`).
+  * **Vue 4j** : Tendances sur 4 jours (`J+1` à `J+4`) avec températures min/max et probabilités de précipitations.
+* **Météo actuelle complète (`top_layer` commun)** :
+  * Icône météo dynamique (jour/nuit), température actuelle et **température ressentie** (`Ressenti` / `Feels`).
+  * Vitesse du vent (`km/h`), taux d'humidité (`%`) et **pression atmosphérique** (`hPa`) accompagnés de leurs icônes dédiées.
+* **Interface bilingue (Français / English)** : Basculement à la volée depuis Home Assistant (jours de la semaine, titres et pieds de page).
+* **Gestion intelligente de l'énergie (`deep_sleep`)** :
+  * Réveil périodique configurable (5 à 240 minutes) pour maximiser l'autonomie sur batterie.
+  * Mode maintenance OTA pilotable depuis Home Assistant (`input_boolean.ota_mod_crow`) pour bloquer la mise en veille lors des mises à jour.
+* **Configuration dynamique sans recompilation** : Modification de la ville, de la clé API, des coordonnées GPS, de la langue et de la durée de veille directement depuis Home Assistant.
 
 ### 3. 🔌 Brochage Matériel (ESP32-S3)
 
@@ -125,17 +128,20 @@ owm_lon: "2.2567"    # Longitude de votre ville
 ### 1. 📋 Overview
 This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×300 px)** into a standalone smart weather station powered by **ESPHome** and **LVGL**. Weather data is fetched directly from the **OpenWeatherMap (One Call 3.0)** API.
 
-### 2. ✨ Features
-* **Real-time Weather:** Current temperature, dynamic day/night weather icon, wind speed (km/h), and humidity percentage.
-* **Hourly Forecast:** 4-column forecast for `+3h, +6h, +9h, and +12h` or `+1h, +2h, +3h, and +4h` or `day+1 / day+4` (time, weather icon, temperature, and probability of precipitation).
-* **Runtime Configuration in Home Assistant:** Change the city name, GPS coordinates (`latitude` / `longitude`), and OpenWeatherMap API key directly from the Home Assistant UI after the initial flash without recompiling the firmware (persistently stored in flash memory).
-* **Multi-page LVGL UI:** Switch between the main weather dashboard and a large full-screen clock using the physical buttons.
-* **Hardware Controls:**
-  * **Menu Button (short press):** Next page.
-  * **Menu Button (`GPIO 2`):** Wakes up the station from deep sleep, then navigates pages on a short press or triggers a full e-Paper refresh on a long press (> 1s) when awake.
-  * **Back Button:** Previous page.
-  * **Confirm Button (rotary encoder):** Trigger an immediate manual weather refresh.
-* **Scheduled Maintenance:** Automatic full-screen refresh every night at 03:00 AM.
+### ✨ Features
+
+* **Three Navigable Forecast Views**:
+  * **12h View**: 3-hour step forecast (`+3h`, `+6h`, `+9h`, `+12h`).
+  * **4h View**: Hourly detailed forecast (`+1h`, `+2h`, `+3h`, `+4h`).
+  * **4d View**: 4-day outlook (`D+1` to `D+4`) with min/max temperatures and precipitation probability.
+* **Comprehensive Current Weather (`top_layer`)**:
+  * Dynamic day/night weather icon, current temperature, and **feels-like temperature** (`Ressenti` / `Feels`).
+  * Wind speed (`km/h`), humidity (`%`), and **atmospheric pressure** (`hPa`) with dedicated icons.
+* **Bilingual UI (French / English)**: Switch dynamically from Home Assistant (weekday names, headers, and footer labels).
+* **Smart Power Management (`deep_sleep`)**:
+  * Configurable wake-up interval (5 to 240 minutes) to maximize battery life.
+  * OTA maintenance mode controlled from Home Assistant (`input_boolean.ota_mod_crow`) to prevent sleep during firmware updates.
+* **Dynamic Configuration without Recompiling**: Update city name, API key, GPS coordinates, language, and sleep duration directly from Home Assistant.
 
 ### 3. 🔌 Hardware Pinout (ESP32-S3)
 
