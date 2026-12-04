@@ -151,6 +151,9 @@ globals:
   - id: last_update_min
     type: int
     initial_value: "-1"
+  - id: awake_minutes_counter
+    type: int
+    initial_value: "0"
 
 switch:
   - platform: gpio
@@ -159,6 +162,20 @@ switch:
     name: "E-Paper Power"
     restore_mode: ALWAYS_ON
     internal: true
+
+number:
+  - platform: template
+    name: "Durée de veille"
+    id: cfg_sleep_duration
+    icon: "mdi:timer-sand"
+    entity_category: config
+    unit_of_measurement: "min"
+    min_value: 5
+    max_value: 240
+    step: 5
+    initial_value: 30
+    optimistic: true
+    restore_value: true
 
 text:
   - platform: template
@@ -263,18 +280,23 @@ binary_sensor:
     id: prevent_deep_sleep
     entity_id: input_boolean.ota_mod_crow
     internal: true
-    on_state:
+    on_press:
       then:
-        - if:
-            condition:
-              binary_sensor.is_on: prevent_deep_sleep
-            then:
-              - logger.log: "Mode maintenance HA actif : Deep Sleep desactive"
-              - deep_sleep.prevent: deep_sleep_control
-            else:
-              - logger.log: "Mode maintenance HA desactive : autorisation veille"
-              - deep_sleep.allow: deep_sleep_control
-          
+        - logger.log: "Mode maintenance HA actif : Deep Sleep desactive"
+        - deep_sleep.prevent: deep_sleep_control
+    on_release:
+      then:
+        - logger.log: "Mode maintenance HA desactive : retour en veille immediat"
+        - deep_sleep.allow: deep_sleep_control
+        - delay: 1s
+        - deep_sleep.enter:
+            id: deep_sleep_control
+            sleep_duration: !lambda |-
+              uint64_t mins = (uint64_t)id(cfg_sleep_duration).state;
+              if (mins < 1) mins = 30;
+              ESP_LOGI("sleep", "Mise en veille pour %llu minutes", mins);
+              return mins * 60ULL * 1000ULL;
+
 sensor:
   - platform: rotary_encoder
     id: knob
@@ -304,6 +326,32 @@ time:
   - platform: sntp
     id: sntp_time
     timezone: "Europe/Paris"
+
+interval:
+  - interval: 30min
+    then:
+      - if:
+          condition:
+            binary_sensor.is_on: prevent_deep_sleep
+          then:
+            - logger.log: "Mode eveille actif : mise a jour meteo periodique (30 min)"
+            - script.execute: fetch_weather
+
+  - interval: 1min
+    then:
+      - if:
+          condition:
+            binary_sensor.is_on: prevent_deep_sleep
+          then:
+            - lambda: |-
+                id(awake_minutes_counter) += 1;
+                int target_mins = (int)id(cfg_sleep_duration).state;
+                if (target_mins < 1) target_mins = 30;
+                if (id(awake_minutes_counter) >= target_mins) {
+                  id(awake_minutes_counter) = 0;
+                  ESP_LOGI("meteo", "Mode eveille : mise a jour periodique (%d min)", target_mins);
+                  id(fetch_weather).execute();
+                }
 
 font:
   - file: "gfonts://Roboto@700"
@@ -850,11 +898,15 @@ lvgl:
 script:
   - id: fetch_weather
     then:
+      - globals.set:
+          id: awake_minutes_counter
+          value: "0"
       - wait_until:
           condition:
             and:
               - wifi.connected:
               - time.has_time:
+              - api.connected:
           timeout: 10s
       - if:
           condition:
@@ -933,14 +985,26 @@ script:
                         condition:
                           binary_sensor.is_off: prevent_deep_sleep
                         then:
-                          - deep_sleep.enter: deep_sleep_control
+                          - deep_sleep.enter:
+                              id: deep_sleep_control
+                              sleep_duration: !lambda |-
+                                uint64_t mins = (uint64_t)id(cfg_sleep_duration).state;
+                                if (mins < 1) mins = 30;
+                                ESP_LOGI("sleep", "Mise en veille pour %llu minutes", mins);
+                                return mins * 60ULL * 1000ULL;
           else:
             - logger.log: "WiFi non connecte, mise en veille..."
             - if:
                 condition:
                   binary_sensor.is_off: prevent_deep_sleep
                 then:
-                  - deep_sleep.enter: deep_sleep_control
+                  - deep_sleep.enter:
+                      id: deep_sleep_control
+                      sleep_duration: !lambda |-
+                        uint64_t mins = (uint64_t)id(cfg_sleep_duration).state;
+                        if (mins < 1) mins = 30;
+                        ESP_LOGI("sleep", "Mise en veille pour %llu minutes", mins);
+                        return mins * 60ULL * 1000ULL;
 
   - id: update_ui
     then:
