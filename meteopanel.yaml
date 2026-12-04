@@ -591,7 +591,7 @@ lvgl:
               - label: {id: lbl_fc12_temp_3, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc12_pop_3, text_font: font_body, text_color: 0x000000, text: "--%"}
 
-        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "Vue 12h (pas 3h)"}
+        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "View/Vue 12h (step/pas 3h)"}
 
     # ==========================================
     # PAGE 2 : PREVISIONS SUR 4H (+1/+2/+3/+4)
@@ -677,7 +677,7 @@ lvgl:
               - label: {id: lbl_fc4_temp_3, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc4_pop_3, text_font: font_body, text_color: 0x000000, text: "--%"}
 
-        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "Vue 4h (pas 1h)"}
+        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "View/Vue 4h (step/pas 1h)"}
 
     # ==========================================
     # PAGE 3 : PREVISIONS SUR 4J (J+1/J+2/J+3/J+4)
@@ -763,7 +763,7 @@ lvgl:
               - label: {id: lbl_d3_temp, text_font: font_temp_sm, text_color: 0x000000, text: "--/--°"}
               - label: {id: lbl_d3_pop, text_font: font_body, text_color: 0x000000, text: "--%"}
 
-        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "Vue 4j (J+1..J+4)"}
+        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "View/Vue 4j (J+1..J+4)"}
 
 
 script:
