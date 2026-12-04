@@ -112,6 +112,8 @@ owm_lon: "2.2567"    # Longitude de votre ville
 
 ## 🇬🇧 English Version
 
+![Overview of the e-Paper Weather Station / Crown Panel Meteo Station](docs/screen_uk.jpg)
+
 ### 📑 Table of Contents
 1. [📋 Overview](#1--overview)
 2. [✨ Features](#2--features)
