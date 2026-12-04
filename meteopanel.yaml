@@ -433,6 +433,19 @@ lvgl:
   buffer_size: 25%
   color_depth: 16
 
+  style_definitions:
+    - id: style_sep
+      line_width: 2
+      line_color: 0x000000
+    - id: style_col
+      width: 98
+      height: 110
+      bg_opa: TRANSP
+      border_width: 0
+      pad_all: 0
+      pad_row: 2
+      scrollbar_mode: "OFF"
+
   encoders:
     - sensor: knob
       enter_button: btn_confirm
@@ -440,6 +453,58 @@ lvgl:
 
   on_draw_end:
     component.update: epd
+
+  # ==========================================================
+  # COUCHE COMMUNE (Météo actuelle + Séparateurs + Heure MAJ)
+  # S'affiche automatiquement sur les 3 pages !
+  # ==========================================================
+  top_layer:
+    widgets:
+      # Météo actuelle unique
+      - label:
+          id: lbl_cur_icon
+          x: 22
+          y: 56
+          text_font: icon_big
+          text_color: 0x000000
+          text: "\U000F0595"
+      - label:
+          id: lbl_cur_temp
+          x: 132
+          y: 56
+          text_font: font_temp_big
+          text_color: 0x000000
+          text: "--°"
+      - label:
+          id: lbl_cur_wind
+          x: 282
+          y: 72
+          text_font: font_body
+          text_color: 0x000000
+          text: "-- km/h"
+      - label:
+          id: lbl_cur_hum
+          x: 282
+          y: 104
+          text_font: font_body
+          text_color: 0x000000
+          text: "--%"
+
+      # Séparateurs natifs uniques
+      - line: {styles: style_sep, points: [[0, 166], [400, 166]]}
+      - line: {styles: style_sep, points: [[99, 174], [99, 276]]}
+      - line: {styles: style_sep, points: [[199, 174], [199, 276]]}
+      - line: {styles: style_sep, points: [[299, 174], [299, 276]]}
+
+      # Heure de dernière mise à jour unique
+      - label:
+          id: lbl_last_update
+          text_font: font_small
+          text_color: 0x000000
+          align: BOTTOM_RIGHT
+          x: -8
+          y: -2
+          text: ""
 
   pages:
     # ==========================================
@@ -456,139 +521,77 @@ lvgl:
             height: 36
             bg_color: 0x000000
             bg_opa: COVER
+            border_width: 0
+            radius: 0
             pad_left: 10
             pad_right: 10
             scrollbar_mode: "OFF"
             widgets:
-              - label:
-                  align: LEFT_MID
-                  text_color: 0xFFFFFF
-                  text_font: font_title
-                  id: lbl_topbar_left_12
-                  text: "${city_name}"
-              - label:
-                  align: RIGHT_MID
-                  text_color: 0xFFFFFF
-                  text_font: font_title
-                  id: lbl_topbar_time_12
-                  text: "--:--"
+              - label: {align: LEFT_MID, text_color: 0xFFFFFF, text_font: font_title, id: lbl_topbar_left_12, text: "${city_name}"}
+              - label: {align: RIGHT_MID, text_color: 0xFFFFFF, text_font: font_title, id: lbl_topbar_time_12, text: "--:--"}
 
-        - label:
-            id: lbl_cur_icon_12
-            x: 22
-            y: 56
-            text_font: icon_big
-            text_color: 0x000000
-            text: "\U000F0595"
-        - label:
-            id: lbl_cur_temp_12
-            x: 132
-            y: 56
-            text_font: font_temp_big
-            text_color: 0x000000
-            text: "--°"
-        - label:
-            id: lbl_cur_wind_12
-            x: 282
-            y: 72
-            text_font: font_body
-            text_color: 0x000000
-            text: "-- km/h"
-        - label:
-            id: lbl_cur_hum_12
-            x: 282
-            y: 104
-            text_font: font_body
-            text_color: 0x000000
-            text: "--%"
-
-        - obj:
-            x: 0
-            y: 166
-            width: 400
-            height: 2
-            bg_color: 0x000000
-            bg_opa: COVER
-
-        - obj: {x: 99, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
-        - obj: {x: 199, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
-        - obj: {x: 299, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
-
-        # Colonne 0 (+3h)
         - obj:
             x: 0
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_fc12_time_0, text_font: font_body, text_color: 0x000000, text: "--:--"}
               - label: {id: lbl_fc12_icon_0, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_fc12_temp_0, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc12_pop_0, text_font: font_body, text_color: 0x000000, text: "--%"}
-
-        # Colonne 1 (+6h)
         - obj:
             x: 101
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_fc12_time_1, text_font: font_body, text_color: 0x000000, text: "--:--"}
               - label: {id: lbl_fc12_icon_1, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_fc12_temp_1, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc12_pop_1, text_font: font_body, text_color: 0x000000, text: "--%"}
-
-        # Colonne 2 (+9h)
         - obj:
             x: 201
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_fc12_time_2, text_font: font_body, text_color: 0x000000, text: "--:--"}
               - label: {id: lbl_fc12_icon_2, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_fc12_temp_2, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc12_pop_2, text_font: font_body, text_color: 0x000000, text: "--%"}
-
-        # Colonne 3 (+12h)
         - obj:
             x: 301
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_fc12_time_3, text_font: font_body, text_color: 0x000000, text: "--:--"}
               - label: {id: lbl_fc12_icon_3, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_fc12_temp_3, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc12_pop_3, text_font: font_body, text_color: 0x000000, text: "--%"}
 
-        - label:
-            text_font: font_small
-            text_color: 0x000000
-            align: BOTTOM_LEFT
-            x: 8
-            y: -2
-            text: "Vue 12h (pas 3h)"
-        - label:
-            id: lbl_last_update_12
-            text_font: font_small
-            text_color: 0x000000
-            align: BOTTOM_RIGHT
-            x: -8
-            y: -2
-            text: ""
+        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "Vue 12h (pas 3h)"}
 
     # ==========================================
     # PAGE 2 : PREVISIONS SUR 4H (+1/+2/+3/+4)
@@ -604,139 +607,77 @@ lvgl:
             height: 36
             bg_color: 0x000000
             bg_opa: COVER
+            border_width: 0
+            radius: 0
             pad_left: 10
             pad_right: 10
             scrollbar_mode: "OFF"
             widgets:
-              - label:
-                  align: LEFT_MID
-                  text_color: 0xFFFFFF
-                  text_font: font_title
-                  id: lbl_topbar_left_4
-                  text: "${city_name} (4h)"
-              - label:
-                  align: RIGHT_MID
-                  text_color: 0xFFFFFF
-                  text_font: font_title
-                  id: lbl_topbar_time_4
-                  text: "--:--"
+              - label: {align: LEFT_MID, text_color: 0xFFFFFF, text_font: font_title, id: lbl_topbar_left_4, text: "${city_name} (4h)"}
+              - label: {align: RIGHT_MID, text_color: 0xFFFFFF, text_font: font_title, id: lbl_topbar_time_4, text: "--:--"}
 
-        - label:
-            id: lbl_cur_icon_4
-            x: 22
-            y: 56
-            text_font: icon_big
-            text_color: 0x000000
-            text: "\U000F0595"
-        - label:
-            id: lbl_cur_temp_4
-            x: 132
-            y: 56
-            text_font: font_temp_big
-            text_color: 0x000000
-            text: "--°"
-        - label:
-            id: lbl_cur_wind_4
-            x: 282
-            y: 72
-            text_font: font_body
-            text_color: 0x000000
-            text: "-- km/h"
-        - label:
-            id: lbl_cur_hum_4
-            x: 282
-            y: 104
-            text_font: font_body
-            text_color: 0x000000
-            text: "--%"
-
-        - obj:
-            x: 0
-            y: 166
-            width: 400
-            height: 2
-            bg_color: 0x000000
-            bg_opa: COVER
-
-        - obj: {x: 99, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
-        - obj: {x: 199, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
-        - obj: {x: 299, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
-
-        # Colonne 0 (+1h)
         - obj:
             x: 0
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_fc4_time_0, text_font: font_body, text_color: 0x000000, text: "--:--"}
               - label: {id: lbl_fc4_icon_0, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_fc4_temp_0, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc4_pop_0, text_font: font_body, text_color: 0x000000, text: "--%"}
-
-        # Colonne 1 (+2h)
         - obj:
             x: 101
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_fc4_time_1, text_font: font_body, text_color: 0x000000, text: "--:--"}
               - label: {id: lbl_fc4_icon_1, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_fc4_temp_1, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc4_pop_1, text_font: font_body, text_color: 0x000000, text: "--%"}
-
-        # Colonne 2 (+3h)
         - obj:
             x: 201
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_fc4_time_2, text_font: font_body, text_color: 0x000000, text: "--:--"}
               - label: {id: lbl_fc4_icon_2, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_fc4_temp_2, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc4_pop_2, text_font: font_body, text_color: 0x000000, text: "--%"}
-
-        # Colonne 3 (+4h)
         - obj:
             x: 301
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_fc4_time_3, text_font: font_body, text_color: 0x000000, text: "--:--"}
               - label: {id: lbl_fc4_icon_3, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_fc4_temp_3, text_font: font_temp_sm, text_color: 0x000000, text: "--°"}
               - label: {id: lbl_fc4_pop_3, text_font: font_body, text_color: 0x000000, text: "--%"}
 
-        - label:
-            text_font: font_small
-            text_color: 0x000000
-            align: BOTTOM_LEFT
-            x: 8
-            y: -2
-            text: "Vue 4h (pas 1h)"
-        - label:
-            id: lbl_last_update_4
-            text_font: font_small
-            text_color: 0x000000
-            align: BOTTOM_RIGHT
-            x: -8
-            y: -2
-            text: ""
+        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "Vue 4h (pas 1h)"}
 
     # ==========================================
     # PAGE 3 : PREVISIONS SUR 4J (J+1/J+2/J+3/J+4)
@@ -752,139 +693,78 @@ lvgl:
             height: 36
             bg_color: 0x000000
             bg_opa: COVER
+            border_width: 0
+            radius: 0
             pad_left: 10
             pad_right: 10
             scrollbar_mode: "OFF"
             widgets:
-              - label:
-                  align: LEFT_MID
-                  text_color: 0xFFFFFF
-                  text_font: font_title
-                  id: lbl_topbar_left_d
-                  text: "${city_name} (4j)"
-              - label:
-                  align: RIGHT_MID
-                  text_color: 0xFFFFFF
-                  text_font: font_title
-                  id: lbl_topbar_time_d
-                  text: "--:--"
+              - label: {align: LEFT_MID, text_color: 0xFFFFFF, text_font: font_title, id: lbl_topbar_left_d, text: "${city_name} (4j)"}
+              - label: {align: RIGHT_MID, text_color: 0xFFFFFF, text_font: font_title, id: lbl_topbar_time_d, text: "--:--"}
 
-        - label:
-            id: lbl_cur_icon_d
-            x: 22
-            y: 56
-            text_font: icon_big
-            text_color: 0x000000
-            text: "\U000F0595"
-        - label:
-            id: lbl_cur_temp_d
-            x: 132
-            y: 56
-            text_font: font_temp_big
-            text_color: 0x000000
-            text: "--°"
-        - label:
-            id: lbl_cur_wind_d
-            x: 282
-            y: 72
-            text_font: font_body
-            text_color: 0x000000
-            text: "-- km/h"
-        - label:
-            id: lbl_cur_hum_d
-            x: 282
-            y: 104
-            text_font: font_body
-            text_color: 0x000000
-            text: "--%"
-
-        - obj:
-            x: 0
-            y: 166
-            width: 400
-            height: 2
-            bg_color: 0x000000
-            bg_opa: COVER
-
-        - obj: {x: 99, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
-        - obj: {x: 199, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
-        - obj: {x: 299, y: 174, width: 2, height: 102, bg_color: 0x000000, bg_opa: COVER}
-
-        # Colonne 0 (J+1)
         - obj:
             x: 0
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_d0_day, text_font: font_body, text_color: 0x000000, text: "---"}
               - label: {id: lbl_d0_icon, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_d0_temp, text_font: font_temp_sm, text_color: 0x000000, text: "--/--°"}
               - label: {id: lbl_d0_pop, text_font: font_body, text_color: 0x000000, text: "--%"}
-
-        # Colonne 1 (J+2)
         - obj:
             x: 101
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_d1_day, text_font: font_body, text_color: 0x000000, text: "---"}
               - label: {id: lbl_d1_icon, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_d1_temp, text_font: font_temp_sm, text_color: 0x000000, text: "--/--°"}
               - label: {id: lbl_d1_pop, text_font: font_body, text_color: 0x000000, text: "--%"}
-
-        # Colonne 2 (J+3)
         - obj:
             x: 201
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_d2_day, text_font: font_body, text_color: 0x000000, text: "---"}
               - label: {id: lbl_d2_icon, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_d2_temp, text_font: font_temp_sm, text_color: 0x000000, text: "--/--°"}
               - label: {id: lbl_d2_pop, text_font: font_body, text_color: 0x000000, text: "--%"}
-
-        # Colonne 3 (J+4)
         - obj:
             x: 301
             y: 170
-            width: 98
-            height: 110
-            bg_opa: TRANSP
-            border_width: 0
-            layout: {type: FLEX, flex_flow: COLUMN, flex_align_main: CENTER, flex_align_cross: CENTER, pad_row: 2}
+            styles: style_col
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
             widgets:
               - label: {id: lbl_d3_day, text_font: font_body, text_color: 0x000000, text: "---"}
               - label: {id: lbl_d3_icon, text_font: icon_sm, text_color: 0x000000, text: "\U000F0590"}
               - label: {id: lbl_d3_temp, text_font: font_temp_sm, text_color: 0x000000, text: "--/--°"}
               - label: {id: lbl_d3_pop, text_font: font_body, text_color: 0x000000, text: "--%"}
 
-        - label:
-            text_font: font_small
-            text_color: 0x000000
-            align: BOTTOM_LEFT
-            x: 8
-            y: -2
-            text: "Vue 4j (J+1..J+4)"
-        - label:
-            id: lbl_last_update_d
-            text_font: font_small
-            text_color: 0x000000
-            align: BOTTOM_RIGHT
-            x: -8
-            y: -2
-            text: ""
+        - label: {text_font: font_small, text_color: 0x000000, align: BOTTOM_LEFT, x: 8, y: -2, text: "Vue 4j (J+1..J+4)"}
+
 
 script:
   - id: fetch_weather
@@ -1018,7 +898,7 @@ script:
             snprintf(time_buf, sizeof(time_buf), "%02d:%02d", t.hour, t.minute);
           }
 
-          // Mise à jour Heures & Villes
+          // Mise à jour Heures & Villes sur les 3 en-têtes
           lv_label_set_text(id(lbl_topbar_left_12), id(cfg_city_name).state.c_str());
           lv_label_set_text(id(lbl_topbar_left_4), (id(cfg_city_name).state + " (4h)").c_str());
           lv_label_set_text(id(lbl_topbar_left_d), (id(cfg_city_name).state + " (4j)").c_str());
@@ -1026,35 +906,25 @@ script:
           lv_label_set_text(id(lbl_topbar_time_4), time_buf);
           lv_label_set_text(id(lbl_topbar_time_d), time_buf);
 
-          // Mise à jour Météo Actuelle (identique sur les 3 pages)
+          // Mise à jour Météo Actuelle (unique grâce au top_layer)
           std::string cur_ico = get_icon(id(cur_code), id(cur_is_night));
-          lv_label_set_text(id(lbl_cur_icon_12), cur_ico.c_str());
-          lv_label_set_text(id(lbl_cur_icon_4), cur_ico.c_str());
-          lv_label_set_text(id(lbl_cur_icon_d), cur_ico.c_str());
+          lv_label_set_text(id(lbl_cur_icon), cur_ico.c_str());
 
           if (!id(weather_valid)) return;
 
           char buf[24];
           snprintf(buf, sizeof(buf), "%.0f°", id(cur_temp));
-          lv_label_set_text(id(lbl_cur_temp_12), buf);
-          lv_label_set_text(id(lbl_cur_temp_4), buf);
-          lv_label_set_text(id(lbl_cur_temp_d), buf);
+          lv_label_set_text(id(lbl_cur_temp), buf);
 
           snprintf(buf, sizeof(buf), "%.0f km/h", id(cur_wind));
-          lv_label_set_text(id(lbl_cur_wind_12), buf);
-          lv_label_set_text(id(lbl_cur_wind_4), buf);
-          lv_label_set_text(id(lbl_cur_wind_d), buf);
+          lv_label_set_text(id(lbl_cur_wind), buf);
 
           snprintf(buf, sizeof(buf), "%d%%", id(cur_humidity));
-          lv_label_set_text(id(lbl_cur_hum_12), buf);
-          lv_label_set_text(id(lbl_cur_hum_4), buf);
-          lv_label_set_text(id(lbl_cur_hum_d), buf);
+          lv_label_set_text(id(lbl_cur_hum), buf);
 
           if (id(last_update_hour) >= 0) {
             snprintf(buf, sizeof(buf), "Upd %02d:%02d", id(last_update_hour), id(last_update_min));
-            lv_label_set_text(id(lbl_last_update_12), buf);
-            lv_label_set_text(id(lbl_last_update_4), buf);
-            lv_label_set_text(id(lbl_last_update_d), buf);
+            lv_label_set_text(id(lbl_last_update), buf);
           }
 
           // Mise à jour colonnes 12h
@@ -1069,7 +939,7 @@ script:
           lv_obj_t* fc4_tmp[4] = {id(lbl_fc4_temp_0), id(lbl_fc4_temp_1), id(lbl_fc4_temp_2), id(lbl_fc4_temp_3)};
           lv_obj_t* fc4_p[4] = {id(lbl_fc4_pop_0), id(lbl_fc4_pop_1), id(lbl_fc4_pop_2), id(lbl_fc4_pop_3)};
 
-                    // Mise à jour colonnes 4j
+          // Mise à jour colonnes 4j
           const char* days_fr[7] = {"Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"};
           lv_obj_t* fcd_d[4] = {id(lbl_d0_day), id(lbl_d1_day), id(lbl_d2_day), id(lbl_d3_day)};
           lv_obj_t* fcd_i[4] = {id(lbl_d0_icon), id(lbl_d1_icon), id(lbl_d2_icon), id(lbl_d3_icon)};
