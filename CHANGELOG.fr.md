@@ -44,8 +44,6 @@ Cette mise à jour ajoute l'affichage graphique de la direction du vent sur l'é
 * **Centrage des colonnes** : Alignement horizontal parfait des prévisions (`flex_align_track: CENTER`) sur les 3 vues (`12h`, `4h`, `4j`).
 * **Factorisation `top_layer`** : Mutualisation de l'affichage de la météo actuelle et des séparateurs sur une couche unique partagée entre toutes les pages.
 
-  **Journal complet des modifications :** https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.2...v1.2.3
-
 ---
 
 ## [v1.2.2] - 2026-12-04
