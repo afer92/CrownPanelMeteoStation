@@ -138,13 +138,13 @@ This release introduces **Deep Sleep** support to enable standalone battery-powe
 
 ---
 
-[Unreleased]: https://github.comafer92/CrownPanelMeteoStation/compare/v1.2.5...HEAD
-[v1.2.5]: https://github.comafer92/CrownPanelMeteoStation/compare/v1.2.4...v1.2.5
-[v1.2.4]: https://github.comafer92/CrownPanelMeteoStation/compare/v1.2.3...v1.2.4
-[v1.2.3]: https://github.comafer92/CrownPanelMeteoStation/compare/v1.2.2...v1.2.3
-[v1.2.2]: https://github.comafer92/CrownPanelMeteoStation/compare/v1.2.1...v1.2.2
-[v1.2.1]: https://github.comafer92/CrownPanelMeteoStation/compare/v1.2.0...v1.2.1
-[v1.2.0]: https://github.comafer92/CrownPanelMeteoStation/compare/v1.1.0...v1.2.0
-[v1.1.0]: https://github.comafer92/CrownPanelMeteoStation/compare/v1.0.1...v1.1.0
-[v1.0.1]: https://github.comafer92/CrownPanelMeteoStation/compare/v1.0.0...v1.0.1
-[v1.0.0]: https://github.comafer92/CrownPanelMeteoStation/releases/tag/v1.0.0
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...HEAD
+[v1.2.5]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.4...v1.2.5
+[v1.2.4]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.3...v1.2.4
+[v1.2.3]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.2...v1.2.3
+[v1.2.2]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.1...v1.2.2
+[v1.2.1]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.0...v1.2.1
+[v1.2.0]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.1.0...v1.2.0
+[v1.1.0]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.0.1...v1.1.0
+[v1.0.1]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.0.0...v1.0.1
+[v1.0.0]: https://github.com/afer92/CrownPanelMeteoStation/releases/tag/v1.0.0
