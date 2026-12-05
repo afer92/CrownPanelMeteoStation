@@ -4,7 +4,11 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---
 
-## [1.2.5] - 2026-12-05
+## [Unreleased]
+
+---
+
+## [v1.2.5] - 2026-12-05
 
 ### Ajouté
 * **Boussole graphique de direction du vent (`cur_wind_deg`)** : Extraction de l'angle du vent (`wind_deg`) depuis OpenWeatherMap et dessin d'une boussole vectorielle dynamique (24×24 px) avec flèche orientée vers le sens du vent sous LVGL v9.
@@ -15,7 +19,7 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---
 
-## [1.2.0] - 2026-12-04
+## [v1.2.0] - 2026-12-04
 
 ### Ajouté
 * **Température ressentie (`cur_feels_like`)** : Extraction du champ `feels_like` depuis OpenWeatherMap One Call 3.0 et affichage bilingue (`Ressenti XX°` / `Feels XX°`) sous la température principale.
@@ -29,7 +33,7 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---
 
-## [1.1.0] - 2026-12-04
+## [v1.1.0] - 2026-12-04
 
 ### Ajouté
 * **Sélecteur de langue bilingue (`Français` / `English`)** : Ajout de l'entité `select` (`cfg_language`) dans Home Assistant avec sauvegarde persistante en mémoire flash (`restore_value: true`).
@@ -49,7 +53,7 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---
 
-## [1.0.0] - Version initiale
+## [v1.0.0] - Version initiale
 
 ### Ajouté
 * **Tableau de bord météo autonome** pour écran **Elecrow CrowPanel 4.2" E-Paper (400×300 px)** sous ESPHome et LVGL.
@@ -58,8 +62,7 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 * **Navigation matérielle complète** : Support des boutons physiques Menu (`GPIO2`), Back (`GPIO1`), confirmation molette (`GPIO5`) et encodeur rotatif (`GPIO6` / `GPIO4`).
 
 [Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...HEAD
-[v1.0.4]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...v1.0.4
-[v1.0.3]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.0...v1.2.5
-[v1.0.2]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.1.0...v1.2.0
-[v1.0.1]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.0.0...v1.1.0
+[v1.2.5]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.0...v1.2.5
+[v1.2.0]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.1.0...v1.2.0
+[v1.1.0]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.0.0...v1.1.0
 [v1.0.0]: https://github.com/afer92/CrownPanelMeteoStation/releases/tag/v1.0.0
