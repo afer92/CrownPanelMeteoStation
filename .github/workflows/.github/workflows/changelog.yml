@@ -1,0 +1,49 @@
+name: Update Changelogs
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+    paths-ignore:
+      - "CHANGELOG.md"
+      - "CHANGELOG.fr.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # Indispensable pour que git-cliff accède à tout l'historique et aux tags
+          fetch-depth: 0
+          # Assure de travailler sur la branche main même lors d'un push de tag
+          ref: main
+
+      - name: Generate English Changelog (CHANGELOG.md)
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.en.toml
+          args: -o CHANGELOG.md
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+
+      - name: Generate French Changelog (CHANGELOG.fr.md)
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: -o CHANGELOG.fr.md
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+
+      - name: Commit and push updated changelogs
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(release): update changelogs"
+          file_pattern: "CHANGELOG.md CHANGELOG.fr.md"
