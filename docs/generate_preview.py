@@ -8,14 +8,14 @@ os.makedirs("docs", exist_ok=True)
 os.makedirs("temp_fonts", exist_ok=True)
 
 # 2. Reconstruction dynamique des URLs complètes des polices
-GH_BASE = "https://" + "https://github.com"
-CDN_BASE = "https://" + "cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/"
+gh_parts = ("https:", "", "github.com", "googlefonts", "roboto", "raw", "main", "src", "hinted")
+cdn_parts = ("https:", "", "cdn.jsdelivr.net", "npm", "@mdi", "font@7.4.47", "fonts")
 
 FONTS = {
-    "roboto_bold": GH_BASE + "Roboto-Bold.ttf",
-    "roboto_med": GH_BASE + "Roboto-Medium.ttf",
-    "roboto_reg": GH_BASE + "Roboto-Regular.ttf",
-    "mdi": CDN_BASE + "materialdesignicons-webfont.ttf",
+    "roboto_bold": "/".join(gh_parts + ("Roboto-Bold.ttf",)),
+    "roboto_med": "/".join(gh_parts + ("Roboto-Medium.ttf",)),
+    "roboto_reg": "/".join(gh_parts + ("Roboto-Regular.ttf",)),
+    "mdi": "/".join(cdn_parts + ("materialdesignicons-webfont.ttf",)),
 }
 
 paths = {}
