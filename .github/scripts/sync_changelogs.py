@@ -91,7 +91,7 @@ def build_changelog(releases, lang: str) -> str:
         lines.append("---")
         lines.append("")
 
-    repo_url = f"https://github.com{REPO}"
+    repo_url = f"https://github.com/{REPO}"
     for i, rel in enumerate(releases):
         tag = rel["tag_name"]
         if i == 0:
