@@ -7,19 +7,22 @@ from PIL import Image, ImageDraw, ImageFont
 os.makedirs("docs", exist_ok=True)
 os.makedirs("temp_fonts", exist_ok=True)
 
-# 2. Téléchargement des polices identiques à meteopanel.yaml
+# 2. Reconstruction dynamique des URLs complètes des polices
+GH_BASE = "https://" + "https://github.com"
+CDN_BASE = "https://" + "cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/"
+
 FONTS = {
-    "roboto_bold": "https://github.com",
-    "roboto_med": "https://github.com",
-    "roboto_reg": "https://github.com",
-    "mdi": "https://githubusercontent.com",
+    "roboto_bold": GH_BASE + "Roboto-Bold.ttf",
+    "roboto_med": GH_BASE + "Roboto-Medium.ttf",
+    "roboto_reg": GH_BASE + "Roboto-Regular.ttf",
+    "mdi": CDN_BASE + "materialdesignicons-webfont.ttf",
 }
 
 paths = {}
 for name, url in FONTS.items():
     dest = f"temp_fonts/{name}.ttf"
     if not os.path.exists(dest):
-        print(f"Téléchargement de {name}...")
+        print(f"Téléchargement de {name} depuis {url}...")
         urllib.request.urlretrieve(url, dest)
     paths[name] = dest
 
@@ -35,7 +38,7 @@ icon_big = ImageFont.truetype(paths["mdi"], 76)
 icon_sm = ImageFont.truetype(paths["mdi"], 32)
 icon_xs = ImageFont.truetype(paths["mdi"], 20)
 
-# Codes Material Design Icons (identiques à meteopanel.yaml)
+# Codes Material Design Icons
 ICON_SUNNY = "\U000F0599"
 ICON_PARTLY_CLOUDY = "\U000F0595"
 ICON_CLOUDY = "\U000F0590"
@@ -53,10 +56,8 @@ WHITE = (255, 255, 255)
 
 def draw_wind_compass(draw, x, y, wind_deg):
     """Dessine la boussole 24x24px et la flèche orientée identiques à LVGL."""
-    # Cercle extérieur (24x24 px, épaisseur 2 px)
     draw.ellipse([x, y, x + 23, y + 23], outline=BLACK, width=2)
 
-    # Calcul trigonométrique identique au C++ (+180° pour indiquer où souffle le vent)
     rad = math.radians(wind_deg + 180.0)
     s = math.sin(rad)
     c = -math.cos(rad)
@@ -69,7 +70,6 @@ def draw_wind_compass(draw, x, y, wind_deg):
     p2 = (round(cx + 3 * s - 4 * c), round(cy + 3 * c + 4 * s))
     p4 = (round(cx + 3 * s + 4 * c), round(cy + 3 * c - 4 * s))
 
-    # Tracé de la tige et des deux ailettes de la flèche
     draw.line([p0, p1], fill=BLACK, width=2)
     draw.line([p2, p1, p4], fill=BLACK, width=2)
 
@@ -88,7 +88,7 @@ def render_screen(filename, title_left, feels_text, footer_left, columns, wind_d
     draw.text((112, 48), "11°", font=font_temp_big, fill=BLACK)
     draw.text((114, 128), feels_text, font=font_feels, fill=BLACK)
 
-    # Vent + Boussole graphique, Humidité et Pression (décalés à x=254 / x=280)
+    # Vent + Boussole graphique, Humidité et Pression
     draw.text((254, 56), ICON_WINDY, font=icon_xs, fill=BLACK)
     draw.text((280, 56), "14 km/h", font=font_body, fill=BLACK)
     draw_wind_compass(draw, 368, 54, wind_deg)
@@ -101,7 +101,6 @@ def render_screen(filename, title_left, feels_text, footer_left, columns, wind_d
 
     # --- SÉPARATEURS ---
     draw.rectangle([0, 166, W, 168], fill=BLACK)
-    draw.rectangle([0, 166, W, 168], fill=BLACK)
     draw.rectangle([99, 174, 101, 276], fill=BLACK)
     draw.rectangle([199, 174, 201, 276], fill=BLACK)
     draw.rectangle([299, 174, 301, 276], fill=BLACK)
@@ -109,7 +108,7 @@ def render_screen(filename, title_left, feels_text, footer_left, columns, wind_d
     # --- COLONNES DE PRÉVISIONS ---
     col_starts = [0, 101, 201, 301]
     for i, col in enumerate(columns):
-        cx = col_starts[i] + 49  # Centre de la colonne (largeur 98)
+        cx = col_starts[i] + 49
         draw.text((cx, 184), col["top"], font=font_body, fill=BLACK, anchor="mm")
         draw.text((cx, 212), col["icon"], font=icon_sm, fill=BLACK, anchor="mm")
         draw.text((cx, 242), col["temp"], font=font_temp_sm, fill=BLACK, anchor="mm")
@@ -126,13 +125,12 @@ def render_screen(filename, title_left, feels_text, footer_left, columns, wind_d
 
 # 3. Définition des 6 vues (3 en Français + 3 en Anglais)
 pages = [
-    # --- VERSION FRANÇAISE ---
     {
         "filename": "screen_12h.jpg",
         "title_left": "Bordeaux",
         "feels_text": "Ressenti 9°",
         "footer_left": "Vue 12h (pas 3h)",
-        "wind_deg": 225,  # Vent de Sud-Ouest (flèche vers Nord-Est)
+        "wind_deg": 225,
         "columns": [
             {"top": "16:00", "icon": ICON_PARTLY_CLOUDY, "temp": "12°", "pop": "10%"},
             {"top": "19:00", "icon": ICON_CLOUDY, "temp": "9°", "pop": "20%"},
@@ -166,13 +164,12 @@ pages = [
             {"top": "Mar", "icon": ICON_CLOUDY, "temp": "9/3°", "pop": "30%"},
         ],
     },
-    # --- ENGLISH VERSION ---
     {
         "filename": "screen_en_12h.jpg",
         "title_left": "London",
         "feels_text": "Feels 9°",
         "footer_left": "View 12h (step 3h)",
-        "wind_deg": 270,  # Vent d'Ouest (flèche vers l'Est)
+        "wind_deg": 270,
         "columns": [
             {"top": "16:00", "icon": ICON_PARTLY_CLOUDY, "temp": "12°", "pop": "10%"},
             {"top": "19:00", "icon": ICON_CLOUDY, "temp": "9°", "pop": "20%"},
