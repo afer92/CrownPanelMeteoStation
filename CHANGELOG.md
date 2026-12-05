@@ -6,6 +6,19 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ---
 
+## [v1.2.6] - 2026-12-05
+
+This release adds dynamic real-time precipitation intensity (rain and snow) as well as expected precipitation totals across all forecast views.
+
+### ✨ Added
+* **Current Precipitation Intensity (`cur_precip`)**: Extracts `rain.1h` and `snow.1h` from OpenWeatherMap One Call 3.0 and conditionally displays the rate below the main weather icon (`x.x mm/h`) only when rain or snow is occurring.
+* **Precipitation Totals in Forecasts (`12h`, `4h`, and `4d`)**: Dynamically appends the expected volume next to the precipitation probability (e.g., `80% • 2.4mm` on hourly views and `70% • 4.2mm` on the 4-day view) whenever accumulation reaches `0.1 mm`, automatically adjusting the label font size.
+* **Updated Bilingual Previews**: Updated `docs/generate_preview.py` to showcase current rain intensity and forecast totals across the generated screenshots.
+
+> **Upgrade:** Update your `meteopanel.yaml` configuration and flash your CrowPanel 4.2" via OTA or USB.
+
+---
+
 ## [v1.2.5] - 2026-12-05
 
 This release adds a graphical wind direction compass to the main header and updates the automated preview generator.
@@ -138,7 +151,8 @@ This release introduces **Deep Sleep** support to enable standalone battery-powe
 
 ---
 
-[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...HEAD
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.6...HEAD
+[v1.2.6]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...v1.2.6
 [v1.2.5]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.4...v1.2.5
 [v1.2.4]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.3...v1.2.4
 [v1.2.3]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.2...v1.2.3
