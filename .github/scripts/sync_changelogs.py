@@ -1,11 +1,11 @@
 import os
 import re
-import urllib.request
 import json
-from datetime import datetime
+import urllib.request
 
 REPO = os.environ["GITHUB_REPOSITORY"]
 TOKEN = os.environ["GITHUB_TOKEN"]
+
 
 def fetch_releases():
     url = f"https://github.com{REPO}/releases?per_page=100"
@@ -19,25 +19,44 @@ def fetch_releases():
     )
     with urllib.request.urlopen(req) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    # Exclure les brouillons (drafts)
     return [r for r in data if not r.get("draft")]
+
+
+def clean_section(text: str) -> str:
+    # Supprime les lignes redondantes "Full Changelog:" / "Journal complet des modifications :"
+    text = re.sub(
+        r"^(?:#{1,4}\s*)?\*{0,2}(?:Full Changelog|Journal complet des modifications)\s*:?\*{0,2}.*$",
+        "",
+        text,
+        flags=re.MULTILINE | re.IGNORECASE,
+    )
+    # Réduit les sauts de ligne multiples excessifs
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
 
 def split_bilingual_body(body: str):
     if not body:
         return "", ""
-    en_match = re.search(
-        r"##\s*🇬🇧\s*English[^\n]*\n(.*?)(?=\n##\s*🇫🇷\s*Français|\Z)",
-        body,
-        re.DOTALL | re.IGNORECASE,
-    )
+    # Supprime l'éventuelle barre de langue en tête de release (ex: 🇫🇷 **Français** | 🇬🇧 **English**)
+    body = re.sub(r"^.*🇫🇷.*\|.*🇬🇧.*$", "", body, flags=re.MULTILINE).strip()
+
     fr_match = re.search(
-        r"##\s*🇫🇷\s*Français[^\n]*\n(.*?)(?=\n##\s*🇬🇧\s*English|\Z)",
+        r"^##\s*🇫🇷[^\n]*\n(.*?)(?=^##\s*🇬🇧|\Z)",
         body,
-        re.DOTALL | re.IGNORECASE,
+        flags=re.DOTALL | re.MULTILINE,
     )
+    en_match = re.search(
+        r"^##\s*🇬🇧[^\n]*\n(.*?)(?=^##\s*🇫🇷|\Z)",
+        body,
+        flags=re.DOTALL | re.MULTILINE,
+    )
+
     if en_match and fr_match:
-        return en_match.group(1).strip(), fr_match.group(1).strip()
-    return body.strip(), body.strip()
+        return clean_section(en_match.group(1)), clean_section(fr_match.group(1))
+    cleaned = clean_section(body)
+    return cleaned, cleaned
+
 
 def build_changelog(releases, lang: str) -> str:
     if lang == "en":
@@ -78,8 +97,7 @@ def build_changelog(releases, lang: str) -> str:
         lines.append("---")
         lines.append("")
 
-    # Génération des liens de comparaison GitHub en bas de page
-    repo_url = f"https://github.com{REPO}"
+    repo_url = f"https://github.com/{REPO}"
     for i, rel in enumerate(releases):
         tag = rel["tag_name"]
         if i == 0:
@@ -92,12 +110,14 @@ def build_changelog(releases, lang: str) -> str:
 
     return "\n".join(lines).strip() + "\n"
 
+
 def main():
     releases = fetch_releases()
     with open("CHANGELOG.md", "w", encoding="utf-8") as f:
         f.write(build_changelog(releases, "en"))
     with open("CHANGELOG.fr.md", "w", encoding="utf-8") as f:
         f.write(build_changelog(releases, "fr"))
+
 
 if __name__ == "__main__":
     main()
