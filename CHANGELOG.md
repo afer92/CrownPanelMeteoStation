@@ -56,3 +56,10 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 * **Trois pages de prévisions** : vue `12h` (pas de 3h), vue `4h` (pas de 1h) et vue `4j` (J+1 à J+4) via l'API **OpenWeatherMap One Call 3.0**.
 * **Gestion avancée de l'énergie (`deep_sleep`)** : Réveil périodique configurable depuis Home Assistant (5 à 240 min) et mode maintenance OTA (`input_boolean.ota_mod_crow`).
 * **Navigation matérielle complète** : Support des boutons physiques Menu (`GPIO2`), Back (`GPIO1`), confirmation molette (`GPIO5`) et encodeur rotatif (`GPIO6` / `GPIO4`).
+
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...HEAD
+[v1.0.4]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...v1.0.4
+[v1.0.3]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.0...v1.2.5
+[v1.0.2]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.1.0...v1.2.0
+[v1.0.1]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.0.0...v1.1.0
+[v1.0.0]: https://github.com/afer92/CrownPanelMeteoStation/releases/tag/v1.0.0
