@@ -10,6 +10,7 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ### Modifié
 
+* Create sync_changelogs.py
 * Update meteopanel.yaml
 
 ---
