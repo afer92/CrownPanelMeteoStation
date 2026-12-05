@@ -16,12 +16,15 @@ def fetch_releases():
 
 
 def clean_section(text: str) -> str:
+    text = text.replace("\r\n", "\n")
     text = re.sub(
         r"^(?:#{1,4}\s*)?\*{0,2}(?:Full Changelog|Journal complet des modifications)\s*:?\*{0,2}.*$",
         "",
         text,
         flags=re.MULTILINE | re.IGNORECASE,
     )
+    # Supprime les séparateurs --- en fin de section pour éviter les doublons
+    text = re.sub(r"(?:\n\s*---\s*)+$", "", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 
@@ -29,6 +32,7 @@ def clean_section(text: str) -> str:
 def split_bilingual_body(body: str):
     if not body:
         return "", ""
+    body = body.replace("\r\n", "\n")
     body = re.sub(r"^.*🇫🇷.*\|.*🇬🇧.*$", "", body, flags=re.MULTILINE).strip()
 
     fr_match = re.search(
