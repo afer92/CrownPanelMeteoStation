@@ -21,10 +21,6 @@ This release adds a graphical wind direction compass to the main header and upda
 
 ---
 
----
-
----
-
 ## [v1.2.4] - 2026-12-04
 
 ### 🌡️ Enhanced Current Weather Display
@@ -34,7 +30,6 @@ This release adds a graphical wind direction compass to the main header and upda
 
 ### 🎨 Layout & UI
 * **Balanced `top_layer` Layout**: Realigned the main weather icon, temperature, and right-hand metrics column for optimal readability on the 4.2" E-Paper display.
----
 
 ---
 

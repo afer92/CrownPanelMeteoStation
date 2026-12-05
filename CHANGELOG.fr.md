@@ -21,10 +21,6 @@ Cette mise à jour ajoute l'affichage graphique de la direction du vent sur l'é
 
 ---
 
----
-
----
-
 ## [v1.2.4] - 2026-12-04
 
 ### 🌡️ Enrichissement de la météo actuelle
@@ -34,9 +30,6 @@ Cette mise à jour ajoute l'affichage graphique de la direction du vent sur l'é
 
 ### 🎨 Agencement & Interface
 * **Rééquilibrage de la zone supérieure (`top_layer`)** : Ajustement des positions de l'icône météo, de la température et de la colonne d'indicateurs pour une lecture claire et aérée sur l'écran E-Paper 4.2".
----
-
----
 
 ---
 
@@ -52,7 +45,6 @@ Cette mise à jour ajoute l'affichage graphique de la direction du vent sur l'é
 * **Factorisation `top_layer`** : Mutualisation de l'affichage de la météo actuelle et des séparateurs sur une couche unique partagée entre toutes les pages.
 
   **Journal complet des modifications :** https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.2...v1.2.3
----
 
 ---
 
@@ -74,10 +66,6 @@ Cette mise à jour enrichit la gestion de l'alimentation et du mode veille profo
 | **Mises à jour en mode éveillé (`ota_mod_crow` = ON)** | Aucune mise à jour automatique en continu | **Actualisation périodique** calée sur le curseur *Durée de veille* |
 | **Désactivation du mode maintenance (`ON` → `OFF`)** | Attente d'une nouvelle requête météo avant veille | **Mise en veille immédiate** (1 s après le passage à `OFF`) |
 | **Séquence de démarrage (`fetch_weather`)** | Attente Wi-Fi + heure SNTP | Attente **Wi-Fi + heure SNTP + API Home Assistant (`api.connected`)** |
-
-
-
----
 
 ---
 
@@ -104,10 +92,6 @@ Cette mise à jour introduit le mode **Deep Sleep (veille profonde)** afin de re
 | **Bouton Menu (`GPIO 2`)** | Page suivante / Rafraîchissement forcé | **Réveil matériel (`wakeup_pin`)** + navigation entre les pages |
 | **Mises à jour OTA / Config HA** | Accessibles à tout moment | Via le nouvel interrupteur **« Maintenir éveillé (OTA) »** dans Home Assistant |
 
-
-
----
-
 ---
 
 ## [v1.2.0] - 2026-11-29
@@ -119,8 +103,6 @@ Cette mise à jour introduit le mode **Deep Sleep (veille profonde)** afin de re
 
 ### ⚙️ Améliorations techniques
 * **API OpenWeatherMap One Call 3.0 :** Activation de la récupération des données `daily` dans la même requête HTTP (aucun appel API supplémentaire) et augmentation de la mémoire tampon de réception (`24 Ko`) pour assurer un parsing JSON fiable.
-
----
 
 ---
 
@@ -136,16 +118,12 @@ Cette mise à jour introduit le mode **Deep Sleep (veille profonde)** afin de re
 
 ---
 
----
-
 ## [v1.0.1] - 2026-11-28
 
 ### Nouveautés
 * **Réglages sans recompilation :** Ajout d'entités de configuration persistantes (`Nom de la ville`, `Clé API OpenWeatherMap`, `Latitude`, `Longitude`) directement accessibles depuis l'interface de **Home Assistant** après le premier flashage.
 * **Mise à jour en temps réel :** L'URL de requête OpenWeatherMap et le bandeau supérieur LVGL (`lbl_topbar_left`) s'actualisent automatiquement à partir de ces paramètres sauvegardés en mémoire flash.
 * **Documentation :** Mise à jour du `README.md` bilingue avec les instructions de personnalisation sous Home Assistant.
-
----
 
 ---
 
@@ -159,8 +137,6 @@ Cette mise à jour introduit le mode **Deep Sleep (veille profonde)** afin de re
   * Actualisation manuelle immédiate des données météo par pression sur l'encodeur rotatif (`Confirm`).
   * Nettoyage complet de l'écran (`force_full_update`) par appui long sur le bouton `Menu` et automatiquement chaque nuit à 03h00.
 * **Documentation :** Ajout d'un `README.md` complet et bilingue (FR/EN) détaillant le câblage matériel (ESP32-S3), les prérequis et la configuration `secrets.yaml`.
-
----
 
 ---
 
