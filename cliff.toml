@@ -8,9 +8,9 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 """
 body = """
 {% if version %}\
-    ## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+    ## [v{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
 {% else %}\
-    ## [Non publié]
+    ## [Unreleased]
 {% endif %}\
 {% for group, commits in commits | group_by(attribute="group") %}
     ### {{ group | striptags | trim }}
@@ -19,6 +19,23 @@ body = """
     {% endfor %}
 {% endfor %}\n
 ---
+"""
+footer = """
+{%- set repo_url = "https://github.com" -%}
+{%- for release in releases -%}
+    {%- if release.version -%}
+        {%- set current_v = "v" ~ (release.version | trim_start_matches(pat="v")) -%}
+        {%- if loop.first %}
+[Unreleased]: {{ repo_url }}/compare/{{ current_v }}...HEAD
+        {%- endif -%}
+        {%- if release.previous.version -%}
+            {%- set prev_v = "v" ~ (release.previous.version | trim_start_matches(pat="v")) %}
+[{{ current_v }}]: {{ repo_url }}/compare/{{ prev_v }}...{{ current_v }}
+        {%- else %}
+[{{ current_v }}]: {{ repo_url }}/releases/tag/{{ current_v }}
+        {%- endif -%}
+    {%- endif -%}
+{%- endfor %}
 """
 trim = true
 
@@ -30,7 +47,7 @@ commit_parsers = [
   { message = "^fix", group = "Corrigé" },
   { message = "^refactor", group = "Modifié" },
   { message = "^perf", group = "Modifié" },
-  { message = "^docs", group = "Documentation" },
+  { message = "^docs", group = "Modifié" },
   { message = "^chore\\(release\\)", skip = true },
   { message = ".*", group = "Modifié" },
 ]
