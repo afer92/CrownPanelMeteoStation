@@ -1,36 +1,27 @@
 import os
 import re
 import json
-import urllib.request
+import subprocess
 
 REPO = os.environ["GITHUB_REPOSITORY"]
-TOKEN = os.environ["GITHUB_TOKEN"]
 
 
 def fetch_releases():
-    url = f"https://github.com{REPO}/releases?per_page=100"
-    req = urllib.request.Request(
-        url,
-        headers={
-            "Authorization": f"Bearer {TOKEN}",
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-        },
+    output = subprocess.check_output(
+        ["gh", "api", f"repos/{REPO}/releases", "--paginate"],
+        text=True,
     )
-    with urllib.request.urlopen(req) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    data = json.loads(output)
     return [r for r in data if not r.get("draft")]
 
 
 def clean_section(text: str) -> str:
-    # Supprime les lignes redondantes "Full Changelog:" / "Journal complet des modifications :"
     text = re.sub(
         r"^(?:#{1,4}\s*)?\*{0,2}(?:Full Changelog|Journal complet des modifications)\s*:?\*{0,2}.*$",
         "",
         text,
         flags=re.MULTILINE | re.IGNORECASE,
     )
-    # Réduit les sauts de ligne multiples excessifs
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 
@@ -38,7 +29,6 @@ def clean_section(text: str) -> str:
 def split_bilingual_body(body: str):
     if not body:
         return "", ""
-    # Supprime l'éventuelle barre de langue en tête de release (ex: 🇫🇷 **Français** | 🇬🇧 **English**)
     body = re.sub(r"^.*🇫🇷.*\|.*🇬🇧.*$", "", body, flags=re.MULTILINE).strip()
 
     fr_match = re.search(
@@ -97,7 +87,7 @@ def build_changelog(releases, lang: str) -> str:
         lines.append("---")
         lines.append("")
 
-    repo_url = f"https://github.com/{REPO}"
+    repo_url = f"https://github.com{REPO}"
     for i, rel in enumerate(releases):
         tag = rel["tag_name"]
         if i == 0:
