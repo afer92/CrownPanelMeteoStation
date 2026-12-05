@@ -23,18 +23,18 @@ body = """
 ---
 """
 footer = """
-{%- set repo_url = "https://github.com" -%}
+{%- set repo_url = "https://github.com/afer92/CrownPanelMeteoStation" -%}
 {%- for release in releases -%}
     {%- if release.version -%}
-        {%- set current_v = "v" ~ (release.version | trim_start_matches(pat="v")) -%}
+        {%- set current_v = release.version | trim_start_matches(pat="v") -%}
         {%- if loop.first %}
-[Unreleased]: {{ repo_url }}/compare/{{ current_v }}...HEAD
+[Unreleased]: {{ repo_url }}/compare/v{{ current_v }}...HEAD
         {%- endif -%}
         {%- if release.previous.version -%}
-            {%- set prev_v = "v" ~ (release.previous.version | trim_start_matches(pat="v")) %}
-[{{ current_v }}]: {{ repo_url }}/compare/{{ prev_v }}...{{ current_v }}
+            {%- set prev_v = release.previous.version | trim_start_matches(pat="v") %}
+[v{{ current_v }}]: {{ repo_url }}/compare/v{{ prev_v }}...v{{ current_v }}
         {%- else %}
-[{{ current_v }}]: {{ repo_url }}/releases/tag/{{ current_v }}
+[v{{ current_v }}]: {{ repo_url }}/releases/tag/v{{ current_v }}
         {%- endif -%}
     {%- endif -%}
 {%- endfor %}
