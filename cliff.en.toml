@@ -19,7 +19,8 @@ body = """
     {% for commit in commits %}
         * {% if commit.scope %}**{{ commit.scope }}**: {% endif %}{{ commit.message | upper_first }}\
     {% endfor %}
-{% endfor %}\n
+{% endfor %}
+
 ---
 """
 footer = """
@@ -45,12 +46,14 @@ trim = true
 conventional_commits = true
 filter_unconventional = false
 commit_parsers = [
+  { message = "^chore\\(release\\)", skip = true },
+  { message = "^docs: update e-paper preview", skip = true },
+  { message = "^(Update|Create|Delete|Rename) (CHANGELOG|cliff|\\.github|docs/|README|ci\\.yml|generate)", skip = true },
+  { message = "^Add files via upload", skip = true },
   { message = "^feat", group = "Added" },
   { message = "^fix", group = "Fixed" },
   { message = "^refactor", group = "Changed" },
   { message = "^perf", group = "Changed" },
-  { message = "^docs", group = "Changed" },
-  { message = "^chore\\(release\\)", skip = true },
   { message = ".*", group = "Changed" },
 ]
 sort_commits = "newest"
