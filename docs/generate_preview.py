@@ -55,23 +55,23 @@ WHITE = (255, 255, 255)
 
 
 def draw_wind_compass(draw, x, y, wind_deg):
-    """Dessine la boussole 24x24px et la flèche orientée identiques à LVGL."""
-    draw.ellipse([x, y, x + 23, y + 23], outline=BLACK, width=2)
+    """Dessine la boussole 30x30px centrée sur (14.5, 14.5)."""
+    draw.ellipse([x, y, x + 29, y + 29], outline=BLACK, width=3)
 
     rad = math.radians(wind_deg + 180.0)
     s = math.sin(rad)
     c = -math.cos(rad)
 
-    cx = x + 12
-    cy = y + 12
+    cx = x + 14.5
+    cy = y + 14.5
 
-    p0 = (round(cx - 7 * s), round(cy - 7 * c))
-    p1 = (round(cx + 8 * s), round(cy + 8 * c))
-    p2 = (round(cx + 3 * s - 4 * c), round(cy + 3 * c + 4 * s))
-    p4 = (round(cx + 3 * s + 4 * c), round(cy + 3 * c - 4 * s))
+    p0 = (round(cx - 8.5 * s), round(cy - 8.5 * c))
+    p1 = (round(cx + 8.5 * s), round(cy + 8.5 * c))
+    p2 = (round(cx + 2.5 * s - 5.5 * c), round(cy + 2.5 * c + 5.5 * s))
+    p4 = (round(cx + 2.5 * s + 5.5 * c), round(cy + 2.5 * c - 5.5 * s))
 
-    draw.line([p0, p1], fill=BLACK, width=2)
-    draw.line([p2, p1, p4], fill=BLACK, width=2)
+    draw.line([p0, p1], fill=BLACK, width=3)
+    draw.line([p2, p1, p4], fill=BLACK, width=3)
 
 
 def render_screen(filename, title_left, feels_text, footer_left, columns, wind_deg=225):
