@@ -74,7 +74,16 @@ def draw_wind_compass(draw, x, y, wind_deg):
     draw.line([p2, p1, p4], fill=BLACK, width=3)
 
 
-def render_screen(filename, title_left, feels_text, footer_left, columns, wind_deg=225):
+def render_screen(
+    filename,
+    title_left,
+    feels_text,
+    footer_left,
+    columns,
+    wind_deg=225,
+    cur_icon=ICON_PARTLY_CLOUDY,
+    cur_precip=0.0,
+):
     img = Image.new("RGB", (W, H), WHITE)
     draw = ImageDraw.Draw(img)
 
@@ -84,14 +93,17 @@ def render_screen(filename, title_left, feels_text, footer_left, columns, wind_d
     draw.text((W - 10, 18), "13:35", font=font_title, fill=WHITE, anchor="rm")
 
     # --- MÉTÉO ACTUELLE (top_layer) ---
-    draw.text((16, 56), ICON_PARTLY_CLOUDY, font=icon_big, fill=BLACK)
+    draw.text((16, 56), cur_icon, font=icon_big, fill=BLACK)
+    if cur_precip > 0.05:
+        draw.text((14, 136), f"{cur_precip:.1f} mm/h", font=font_small, fill=BLACK)
+
     draw.text((112, 48), "11°", font=font_temp_big, fill=BLACK)
     draw.text((114, 128), feels_text, font=font_feels, fill=BLACK)
 
     # Vent + Boussole graphique, Humidité et Pression
-    draw.text((254, 56), ICON_WINDY, font=icon_xs, fill=BLACK)
-    draw.text((280, 56), "14 km/h", font=font_body, fill=BLACK)
-    draw_wind_compass(draw, 368, 54, wind_deg)
+    draw.text((248, 56), ICON_WINDY, font=icon_xs, fill=BLACK)
+    draw.text((274, 56), "14 km/h", font=font_body, fill=BLACK)
+    draw_wind_compass(draw, 364, 50, wind_deg)
 
     draw.text((254, 88), ICON_HUMIDITY, font=icon_xs, fill=BLACK)
     draw.text((280, 88), "68%", font=font_body, fill=BLACK)
@@ -112,7 +124,13 @@ def render_screen(filename, title_left, feels_text, footer_left, columns, wind_d
         draw.text((cx, 184), col["top"], font=font_body, fill=BLACK, anchor="mm")
         draw.text((cx, 212), col["icon"], font=icon_sm, fill=BLACK, anchor="mm")
         draw.text((cx, 242), col["temp"], font=font_temp_sm, fill=BLACK, anchor="mm")
-        draw.text((cx, 266), col["pop"], font=font_body, fill=BLACK, anchor="mm")
+
+        precip = col.get("precip", 0.0)
+        if precip >= 0.1:
+            pop_text = f"{col['pop']} • {precip:.1f}mm"
+            draw.text((cx, 266), pop_text, font=font_small, fill=BLACK, anchor="mm")
+        else:
+            draw.text((cx, 266), col["pop"], font=font_body, fill=BLACK, anchor="mm")
 
     # --- PIED DE PAGE ---
     draw.text((8, H - 2), footer_left, font=font_small, fill=BLACK, anchor="lb")
@@ -131,11 +149,13 @@ pages = [
         "feels_text": "Ressenti 9°",
         "footer_left": "Vue 12h (pas 3h)",
         "wind_deg": 225,
+        "cur_icon": ICON_PARTLY_CLOUDY,
+        "cur_precip": 0.0,
         "columns": [
             {"top": "16:00", "icon": ICON_PARTLY_CLOUDY, "temp": "12°", "pop": "10%"},
             {"top": "19:00", "icon": ICON_CLOUDY, "temp": "9°", "pop": "20%"},
-            {"top": "22:00", "icon": ICON_RAINY, "temp": "8°", "pop": "65%"},
-            {"top": "01:00", "icon": ICON_POURING, "temp": "7°", "pop": "80%"},
+            {"top": "22:00", "icon": ICON_RAINY, "temp": "8°", "pop": "65%", "precip": 0.8},
+            {"top": "01:00", "icon": ICON_POURING, "temp": "7°", "pop": "80%", "precip": 2.4},
         ],
     },
     {
@@ -144,6 +164,8 @@ pages = [
         "feels_text": "Ressenti 9°",
         "footer_left": "Vue 4h (pas 1h)",
         "wind_deg": 225,
+        "cur_icon": ICON_PARTLY_CLOUDY,
+        "cur_precip": 0.0,
         "columns": [
             {"top": "14:00", "icon": ICON_PARTLY_CLOUDY, "temp": "11°", "pop": "5%"},
             {"top": "15:00", "icon": ICON_PARTLY_CLOUDY, "temp": "12°", "pop": "10%"},
@@ -157,8 +179,10 @@ pages = [
         "feels_text": "Ressenti 9°",
         "footer_left": "Vue 4j (J+1..J+4)",
         "wind_deg": 225,
+        "cur_icon": ICON_PARTLY_CLOUDY,
+        "cur_precip": 0.0,
         "columns": [
-            {"top": "Sam", "icon": ICON_RAINY, "temp": "11/6°", "pop": "70%"},
+            {"top": "Sam", "icon": ICON_RAINY, "temp": "11/6°", "pop": "70%", "precip": 4.2},
             {"top": "Dim", "icon": ICON_PARTLY_CLOUDY, "temp": "10/4°", "pop": "20%"},
             {"top": "Lun", "icon": ICON_SUNNY, "temp": "12/5°", "pop": "0%"},
             {"top": "Mar", "icon": ICON_CLOUDY, "temp": "9/3°", "pop": "30%"},
@@ -170,11 +194,13 @@ pages = [
         "feels_text": "Feels 9°",
         "footer_left": "View 12h (step 3h)",
         "wind_deg": 270,
+        "cur_icon": ICON_RAINY,
+        "cur_precip": 1.2,
         "columns": [
             {"top": "16:00", "icon": ICON_PARTLY_CLOUDY, "temp": "12°", "pop": "10%"},
             {"top": "19:00", "icon": ICON_CLOUDY, "temp": "9°", "pop": "20%"},
-            {"top": "22:00", "icon": ICON_RAINY, "temp": "8°", "pop": "65%"},
-            {"top": "01:00", "icon": ICON_POURING, "temp": "7°", "pop": "80%"},
+            {"top": "22:00", "icon": ICON_RAINY, "temp": "8°", "pop": "65%", "precip": 0.8},
+            {"top": "01:00", "icon": ICON_POURING, "temp": "7°", "pop": "80%", "precip": 2.4},
         ],
     },
     {
@@ -183,8 +209,10 @@ pages = [
         "feels_text": "Feels 9°",
         "footer_left": "View 4h (step 1h)",
         "wind_deg": 270,
+        "cur_icon": ICON_RAINY,
+        "cur_precip": 1.2,
         "columns": [
-            {"top": "14:00", "icon": ICON_PARTLY_CLOUDY, "temp": "11°", "pop": "5%"},
+            {"top": "14:00", "icon": ICON_RAINY, "temp": "11°", "pop": "60%", "precip": 0.5},
             {"top": "15:00", "icon": ICON_PARTLY_CLOUDY, "temp": "12°", "pop": "10%"},
             {"top": "16:00", "icon": ICON_PARTLY_CLOUDY, "temp": "12°", "pop": "10%"},
             {"top": "17:00", "icon": ICON_CLOUDY, "temp": "11°", "pop": "15%"},
@@ -196,8 +224,10 @@ pages = [
         "feels_text": "Feels 9°",
         "footer_left": "View 4d (D+1..D+4)",
         "wind_deg": 270,
+        "cur_icon": ICON_RAINY,
+        "cur_precip": 1.2,
         "columns": [
-            {"top": "Sat", "icon": ICON_RAINY, "temp": "11/6°", "pop": "70%"},
+            {"top": "Sat", "icon": ICON_RAINY, "temp": "11/6°", "pop": "70%", "precip": 4.2},
             {"top": "Sun", "icon": ICON_PARTLY_CLOUDY, "temp": "10/4°", "pop": "20%"},
             {"top": "Mon", "icon": ICON_SUNNY, "temp": "12/5°", "pop": "0%"},
             {"top": "Tue", "icon": ICON_CLOUDY, "temp": "9/3°", "pop": "30%"},
@@ -214,4 +244,6 @@ if __name__ == "__main__":
             p["footer_left"],
             p["columns"],
             p["wind_deg"],
+            p["cur_icon"],
+            p["cur_precip"],
         )
