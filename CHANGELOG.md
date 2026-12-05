@@ -5,66 +5,218 @@
 All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ---
-
 ## [Unreleased]
 
----
+### Changed
 
-## [v1.2.5] - 2026-12-05
+* Update cliff.en.toml
+* Update cliff.toml
+* Update changelog.yml
+* Update changelog.yml
+* Delete .github/workflows/release-changelog.yml
+* Create changelog.yml
+* Delete .github/workflows/.github/workflows/changelog.yml
+* Create changelog.yml
+* Create cliff.en.toml
+* Create CHANGELOG.fr.md
+* Update CHANGELOG.md
+* Update cliff.toml
+* Update CHANGELOG.md
+* Update CHANGELOG.md
+* Update e-paper preview screenshots
+* Update generate_preview.py
+* Update meteopanel.yaml
+* Update CHANGELOG.md
+* Update release-changelog.yml
 
-### Added
-* **Graphical wind direction compass (`cur_wind_deg`)**: Extracted wind angle (`wind_deg`) from OpenWeatherMap and drew a dynamic vector compass (24×24 px) with an arrow pointing in the wind direction using LVGL v9.
-* **Compass rendering in previews**: Updated `docs/generate_preview.py` to render the vector compass across all 6 generated screenshots.
+
+---## [v1.2.5] - 2026-12-05
 
 ### Changed
-* **Indicators column alignment (`top_layer`)**: Shifted right-hand icons and values (`x: 254` / `x: 280`) to fit the compass without overlapping the wind speed.
 
----
+* Create release-changelog.yml
+* Create cliff.toml
+* Update CHANGELOG.md
+* Update e-paper preview screenshots
+* Update generate_preview.py
+* Update generate_preview.py
+* Update generate_preview.py
+* Update generate_preview.py
+* Update generate_preview.py
+* Update meteopanel.yaml
+* Update e-paper preview screenshots
+* Delete docs/screen_4h.jpg
+* Delete docs/screen_4d.jpg
+* Delete docs/screen_12h.jpg
+* Update e-paper preview screenshots
+* Update generate_preview.py
+* Update ci.yml
+* Create CHANGELOG.md
+* Update README.md
+* Update e-paper preview screenshots
+* Update generate_preview.py
+* Update README.md
+* Update e-paper preview screenshots
+* Update generate-preview.yml
+* Create generate-preview.yml
+* Create generate_preview.py
+* Update README.md
 
-## [v1.2.0] - 2026-12-04
+
+---## [v1.2.4] - 2026-12-04
 
 ### Added
-* **Feels-like temperature (`cur_feels_like`)**: Extracted the `feels_like` field from OpenWeatherMap One Call 3.0 and added bilingual display (`Ressenti XX°` / `Feels XX°`) below the main temperature.
-* **Atmospheric pressure (`cur_pressure`)**: Fetched and displayed real-time pressure in hectopascals (`hPa`).
-* **Dedicated indicator icons (`icon_xs`)**: Loaded Material Design Icons glyphs (20 px) for wind, humidity, and atmospheric pressure.
-* **Automated bilingual preview generation**: Updated `docs/generate_preview.py` and added a GitHub Actions workflow to generate all 6 screenshots (`screen_*.jpg` and `screen_en_*.jpg`).
+
+* **ui**: Add feels-like temperature, atmospheric pressure, and metric icons
+* **ui**: Add feels-like temperature, atmospheric pressure, and metric icons
+* **ui**: Add feels-like temperature, atmospheric pressure, and metric icons
 
 ### Changed
-* **Top area layout (`top_layer`)**: Rebalanced coordinates for the weather icon, main temperature, and indicators column to fit the feels-like temperature and the third data row without overlap.
-* **Documentation (`README.md`)**: Added side-by-side comparison galleries for the French and English versions, and fixed table of contents anchor links.
 
----
+* Update README.md
+* Add files via upload
+* Delete docs/screen.jpg
+* Rename image_3b408da.jpg to screen.jpg
+* Add files via upload
+* Delete docs/screen.jpg
+* Delete docs/screen.jpg
+* Add files via upload
 
-## [v1.1.0] - 2026-12-04
 
-### Added
-* **Bilingual language selector (`Français` / `English`)**: Added the `select` entity (`cfg_language`) in Home Assistant with persistent flash storage (`restore_value: true`).
-* **Dynamic UI localization**: Automatically translated weekdays (`Dim..Sam` / `Sun..Sat`), header suffix (`4j` / `4d`), and footer captions when switching languages.
-* **Shared LVGL styles (`style_definitions`)**: Created reusable `style_sep` and `style_col` styles to unify the appearance of separators and forecast columns.
+---## [v1.2.3] - 2026-12-04
 
 ### Changed
-* **UI refactoring via `top_layer`**: Moved current weather (icon, temperature, wind, humidity), separator lines, and last-updated timestamp onto a shared layer across all 3 pages (`12h`, `4h`, and `4d`).
-* **Simplified city name updates (`cfg_city_name`)**: The `on_value` event now directly calls `script.execute: update_ui` to preserve the language suffix in the header.
-* **Native graphical separators**: Replaced 2-pixel `obj` containers with native LVGL `line` widgets for crisp 1-bit monochrome rendering.
 
-### Fixed
-* **Separator line visibility**: Removed default LVGL gray border overrides that made separators invisible on the E-Paper display.
-* **Forecast column centering**: Added `flex_align_track: CENTER` and `scrollbar_mode: "OFF"` to each Flexbox container to properly center text and icons.
-* **Top black banner**: Removed default rounded corners and borders (`radius: 0`, `border_width: 0`) on the header bar.
-* **ESPHome C++ compatibility**: Used `active_index().value_or(0)` instead of `.state` / `.current_option()` to evaluate the active language without compilation errors or pointer comparison issues.
+* Update meteopanel.yaml
+* Update meteopanel.yaml
+* Update meteopanel.yaml
+* Update meteopanel.yaml
+* Rename image_dbd84ddc.jpg to meteopanel.jpg
+* Add files via upload
+* Update README.md
+* Rename image_ab64b4fa.jpg to screen_uk.jpg
+* Add files via upload
+* Update README.md
+* Rename image_e1969403.jpg to screen.jpg
+* Delete docs/screen.jpg
+* Add files via upload
+* Delete docs/todelete
+* Rename image_e1969403.jpg to screen.jpg
+* Delete docs/screen.jpg
+* Add files via upload
+* Update meteopanel.yaml
 
----
 
-## [v1.0.0] - Initial Release
+---## [v1.2.2] - 2026-12-04
 
 ### Added
-* **Standalone weather dashboard** for the **Elecrow CrowPanel 4.2" E-Paper (400×300 px)** display running ESPHome and LVGL.
-* **Three forecast pages**: `12h` view (3h step), `4h` view (1h step), and `4d` view (D+1 to D+4) powered by the **OpenWeatherMap One Call 3.0** API.
-* **Advanced power management (`deep_sleep`)**: Configurable periodic wake-up from Home Assistant (5 to 240 min) and OTA maintenance mode (`input_boolean.ota_mod_crow`).
-* **Full hardware navigation**: Support for physical Menu (`GPIO2`), Back (`GPIO1`), wheel click (`GPIO5`), and rotary encoder (`GPIO6` / `GPIO4`) buttons.
 
-[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...HEAD
-[v1.2.5]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.0...v1.2.5
+* Add dynamic sleep duration config and awake periodic refresh
+* Add deep sleep support (30min cycle) with HA maintenance switch
+
+### Changed
+
+* Update ci.yml
+* Update README.md
+* Update README.md
+
+
+---## [v1.2.1] - 2026-12-03
+
+### Added
+
+* Add deep sleep support (30min cycle) for battery operation
+
+### Changed
+
+* Update meteopanel.yaml
+* Update meteopanel.yaml
+* Update meteopanel.yaml
+
+
+---## [v1.2.0] - 2026-11-29
+
+### Changed
+
+* Update README.md
+* Update meteopanel.yaml
+* Update meteopanel.yaml
+* Update README.md
+* Update README.md
+* Update README.md
+* Update README.md
+* Update README.md
+
+
+---## [v1.1.0] - 2026-11-29
+
+### Added
+
+* Add 4h hourly forecast page alongside 12h view
+
+### Changed
+
+* Update README.md
+* Update README.md
+* Update meteopanel.yaml
+* Update ci.yml
+* Update ci.yml
+* Update ci.yml
+
+
+---## [v1.0.1] - 2026-11-28
+
+### Added
+
+* Allow runtime configuration of city and OpenWeatherMap settings via Home Assistant / configuration dynamique via HA
+
+### Changed
+
+* Update README.md
+* Update README.md
+* Create PULL_REQUEST_TEMPLATE.md
+* Create config.yml
+* Create feature_request.yml
+* Create bug_report.yml
+* Update README.md
+* Update README.md
+* Update README.md
+* Update README.md
+* Update README.md
+* Update README.md
+* Update README.md
+* Update ci.yml
+* Update ci.yml
+* Delete .github/workflows/todelete
+* Create ci.yml
+* Create todelete
+* Create CONTRIBUTING.md
+* Update .gitignore
+
+
+---## [v1.0.0] - 2026-11-28
+
+### Changed
+
+* Update README.md
+* Update meteopanel.yaml
+* Update meteopanel.yaml
+* Update meteopanel.yaml
+* Update README.md
+* Update README.md
+* Add files via upload
+* Create todelete
+* Create meteopanel.yaml
+* Initial commit
+
+
+---
+[v1.2.5]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.4...v1.2.5
+[v1.2.4]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.3...v1.2.4
+[v1.2.3]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.2...v1.2.3
+[v1.2.2]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.1...v1.2.2
+[v1.2.1]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.0...v1.2.1
 [v1.2.0]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.1.0...v1.2.0
-[v1.1.0]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.0.0...v1.1.0
+[v1.1.0]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.0.1...v1.1.0
+[v1.0.1]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.0.0...v1.0.1
 [v1.0.0]: https://github.com/afer92/CrownPanelMeteoStation/releases/tag/v1.0.0
