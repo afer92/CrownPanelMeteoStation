@@ -1,10 +1,10 @@
 [changelog]
 header = """
-# Changelog
+# Journal des modifications (Changelog)
 
-🇬🇧 **English** | 🇫🇷 **[Français](CHANGELOG.fr.md)**
+🇬🇧 **[English](CHANGELOG.md)** | 🇫🇷 **Français**
 
-All notable changes to **CrownPanelMeteoStation** are documented in this file.
+Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont documentées dans ce fichier.
 """
 body = """
 
@@ -18,7 +18,7 @@ body = """
 {% for group, commits in commits | group_by(attribute="group") %}
     ### {{ group | striptags | trim }}
     {% for commit in commits %}
-        * {% if commit.scope %}**{{ commit.scope }}**: {% endif %}{{ commit.message | upper_first }}\
+        * {% if commit.scope %}**{{ commit.scope }}** : {% endif %}{{ commit.message | upper_first }}\
     {% endfor %}
 {% endfor %}
 """
@@ -51,10 +51,10 @@ commit_parsers = [
   { message = "^docs: update e-paper preview", skip = true },
   { message = "^(Update|Create|Delete|Rename) (CHANGELOG|cliff|\\.github|docs/|README|ci\\.yml|generate|changelog\\.yml|release-changelog\\.yml|todelete|image_)", skip = true },
   { message = "^Add files via upload", skip = true },
-  { message = "^feat", group = "Added" },
-  { message = "^fix", group = "Fixed" },
-  { message = "^refactor", group = "Changed" },
-  { message = "^perf", group = "Changed" },
-  { message = ".*", group = "Changed" },
+  { message = "^feat", group = "Ajouté" },
+  { message = "^fix", group = "Corrigé" },
+  { message = "^refactor", group = "Modifié" },
+  { message = "^perf", group = "Modifié" },
+  { message = ".*", group = "Modifié" },
 ]
 sort_commits = "newest"
