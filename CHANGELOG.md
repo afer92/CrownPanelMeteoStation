@@ -4,6 +4,17 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---
 
+## - 2026-12-05
+
+### Ajouté
+* **Boussole graphique de direction du vent (`cur_wind_deg`)** : Extraction de l'angle du vent (`wind_deg`) depuis OpenWeatherMap et dessin d'une boussole vectorielle dynamique (24×24 px) avec flèche orientée vers le sens du vent sous LVGL v9.
+* **Rendu de la boussole dans les aperçus** : Mise à jour de `docs/generate_preview.py` pour dessiner la boussole vectorielle sur les 6 captures d'écran générées.
+
+### Modifié
+* **Alignement de la colonne d'indicateurs (`top_layer`)** : Décalage des icônes et valeurs de droite (`x: 254` / `x: 280`) pour intégrer la boussole sans chevauchement avec la vitesse du vent.
+
+---
+
 ## [1.2.0] - 2026-12-04
 
 ### Ajouté
