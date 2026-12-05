@@ -102,7 +102,10 @@ def render_screen(filename, title_left, feels_text, footer_left, columns, wind_d
     # --- SÉPARATEURS ---
     draw.rectangle([0, 166, W, 168], fill=BLACK)
     for x_sep in:
-        draw.rectangle([x_sep, 174, x_sep + 2, 276], fill=BLACK)
+        draw.rectangle([0, 166, W, 168], fill=BLACK)
+        draw.rectangle([99, 174, 101, 276], fill=BLACK)
+        draw.rectangle([199, 174, 201, 276], fill=BLACK)
+        draw.rectangle([299, 174, 301, 276], fill=BLACK)
 
     # --- COLONNES DE PRÉVISIONS ---
     col_starts = [0, 101, 201, 301]
