@@ -5,10 +5,11 @@ header = """
 🇬🇧 **English** | 🇫🇷 **[Français](CHANGELOG.fr.md)**
 
 All notable changes to **CrownPanelMeteoStation** are documented in this file.
-
----
 """
 body = """
+
+---
+
 {% if version %}\
     ## [v{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
 {% else %}\
@@ -20,11 +21,11 @@ body = """
         * {% if commit.scope %}**{{ commit.scope }}**: {% endif %}{{ commit.message | upper_first }}\
     {% endfor %}
 {% endfor %}
-
----
 """
 footer = """
-{%- set repo_url = "https://github.com/afer92/CrownPanelMeteoStation" -%}
+
+---
+{%- set repo_url = "https://github.com" -%}
 {%- for release in releases -%}
     {%- if release.version -%}
         {%- set current_v = release.version | trim_start_matches(pat="v") -%}
@@ -48,7 +49,7 @@ filter_unconventional = false
 commit_parsers = [
   { message = "^chore\\(release\\)", skip = true },
   { message = "^docs: update e-paper preview", skip = true },
-  { message = "^(Update|Create|Delete|Rename) (CHANGELOG|cliff|\\.github|docs/|README|ci\\.yml|generate)", skip = true },
+  { message = "^(Update|Create|Delete|Rename) (CHANGELOG|cliff|\\.github|docs/|README|ci\\.yml|generate|changelog\\.yml|release-changelog\\.yml|todelete|image_)", skip = true },
   { message = "^Add files via upload", skip = true },
   { message = "^feat", group = "Added" },
   { message = "^fix", group = "Fixed" },
