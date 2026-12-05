@@ -158,6 +158,9 @@ globals:
   - id: awake_minutes_counter
     type: int
     initial_value: "0"
+  - id: cur_wind_deg
+    type: int
+    initial_value: "0"
 
 switch:
   - platform: gpio
@@ -509,44 +512,70 @@ lvgl:
           text_color: 0x000000
           text: "Ressenti --°"
 
-      # Bloc Vent + Humidité + Pression avec icônes
+      # Bloc Vent + Boussole + Humidité + Pression
       - label:
-          x: 266
+          x: 254
           y: 56
           text_font: icon_xs
           text_color: 0x000000
           text: "\U000F059D"
       - label:
           id: lbl_cur_wind
-          x: 292
+          x: 280
           y: 56
           text_font: font_body
           text_color: 0x000000
           text: "-- km/h"
 
+      # Cercle de la boussole (24x24 px)
+      - arc:
+          x: 368
+          y: 54
+          width: 24
+          height: 24
+          start_angle: 0
+          end_angle: 360
+          bg_color: 0x000000
+          arc_width: 2
+          arc_color: 0x000000
+          indicator:
+            arc_opa: TRANSP
+          knob:
+            bg_opa: TRANSP
+
+      # Flèche vectorielle de direction du vent
+      - line:
+          id: line_wind_dir
+          x: 368
+          y: 54
+          line_width: 2
+          line_color: 0x000000
+          line_rounded: true
+          points: [[12, 12], [12, 4]]
+
       - label:
-          x: 266
+          x: 254
           y: 88
           text_font: icon_xs
           text_color: 0x000000
           text: "\U000F058E"
       - label:
           id: lbl_cur_hum
-          x: 292
+          x: 280
           y: 88
           text_font: font_body
           text_color: 0x000000
           text: "--%"
 
       - label:
-          x: 266
+          x: 254
           y: 120
           text_font: icon_xs
           text_color: 0x000000
           text: "\U000F029A"
       - label:
           id: lbl_cur_pres
-          x: 292
+          x: 280
           y: 120
           text_font: font_body
           text_color: 0x000000
@@ -865,6 +894,7 @@ script:
                             id(cur_feels_like) = current["feels_like"].as<float>();
                             id(cur_humidity) = current["humidity"].as<int>();
                             id(cur_wind) = current["wind_speed"].as<float>() * 3.6f;
+                            id(cur_wind_deg) = current["wind_deg"].as<int>();
                             id(cur_pressure) = current["pressure"].as<int>();
                             id(cur_code) = current["weather"][0]["id"].as<int>();
                             std::string ico = current["weather"][0]["icon"].as<std::string>();
@@ -996,6 +1026,21 @@ script:
           snprintf(buf, sizeof(buf), "%.0f km/h", id(cur_wind));
           lv_label_set_text(id(lbl_cur_wind), buf);
 
+          // Mise à jour graphique de la boussole (flèche orientée vers où souffle le vent)
+          // Mise à jour graphique de la boussole (LVGL v9)
+          static lv_point_precise_t wind_pts[5];
+          float rad = (id(cur_wind_deg) + 180.0f) * 3.14159265f / 180.0f;
+          float s = sinf(rad);
+          float c = -cosf(rad);
+
+          int cx = 12, cy = 12;
+          wind_pts[0] = {(lv_value_precise_t)roundf(cx - 7 * s), (lv_value_precise_t)roundf(cy - 7 * c)};
+          wind_pts[1] = {(lv_value_precise_t)roundf(cx + 8 * s), (lv_value_precise_t)roundf(cy + 8 * c)};
+          wind_pts[2] = {(lv_value_precise_t)roundf(cx + 3 * s - 4 * c), (lv_value_precise_t)roundf(cy + 3 * c + 4 * s)};
+          wind_pts[3] = wind_pts[1];
+          wind_pts[4] = {(lv_value_precise_t)roundf(cx + 3 * s + 4 * c), (lv_value_precise_t)roundf(cy + 3 * c - 4 * s)};
+          lv_line_set_points(id(line_wind_dir)->obj, wind_pts, 5);
+          
           snprintf(buf, sizeof(buf), "%d%%", id(cur_humidity));
           lv_label_set_text(id(lbl_cur_hum), buf);
 
