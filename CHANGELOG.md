@@ -9,6 +9,7 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ### Changed
 
+* Update cliff.toml
 * Update cliff.en.toml
 * Update cliff.toml
 * Update changelog.yml

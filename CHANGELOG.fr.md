@@ -5,127 +5,67 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 ---
 ## [Unreleased]
 
-### Modifié
+### Changed
 
-* Update cliff.en.toml
-* Update cliff.toml
 * Update changelog.yml
 * Update changelog.yml
-* Delete .github/workflows/release-changelog.yml
 * Create changelog.yml
-* Delete .github/workflows/.github/workflows/changelog.yml
 * Create changelog.yml
-* Create cliff.en.toml
-* Create CHANGELOG.fr.md
-* Update CHANGELOG.md
-* Update cliff.toml
-* Update CHANGELOG.md
-* Update CHANGELOG.md
-* Update e-paper preview screenshots
-* Update generate_preview.py
 * Update meteopanel.yaml
-* Update CHANGELOG.md
 * Update release-changelog.yml
 
 
 ---## [v1.2.5] - 2026-12-05
 
-### Modifié
+### Changed
 
 * Create release-changelog.yml
-* Create cliff.toml
-* Update CHANGELOG.md
-* Update e-paper preview screenshots
-* Update generate_preview.py
-* Update generate_preview.py
-* Update generate_preview.py
-* Update generate_preview.py
-* Update generate_preview.py
 * Update meteopanel.yaml
-* Update e-paper preview screenshots
-* Delete docs/screen_4h.jpg
-* Delete docs/screen_4d.jpg
-* Delete docs/screen_12h.jpg
-* Update e-paper preview screenshots
-* Update generate_preview.py
-* Update ci.yml
-* Create CHANGELOG.md
-* Update README.md
-* Update e-paper preview screenshots
-* Update generate_preview.py
-* Update README.md
-* Update e-paper preview screenshots
-* Update generate-preview.yml
-* Create generate-preview.yml
-* Create generate_preview.py
-* Update README.md
 
 
 ---## [v1.2.4] - 2026-12-04
 
-### Ajouté
+### Added
 
-* **ui** : Add feels-like temperature, atmospheric pressure, and metric icons
-* **ui** : Add feels-like temperature, atmospheric pressure, and metric icons
-* **ui** : Add feels-like temperature, atmospheric pressure, and metric icons
+* **ui**: Add feels-like temperature, atmospheric pressure, and metric icons
+* **ui**: Add feels-like temperature, atmospheric pressure, and metric icons
+* **ui**: Add feels-like temperature, atmospheric pressure, and metric icons
 
-### Modifié
+### Changed
 
-* Update README.md
-* Add files via upload
-* Delete docs/screen.jpg
 * Rename image_3b408da.jpg to screen.jpg
-* Add files via upload
-* Delete docs/screen.jpg
-* Delete docs/screen.jpg
-* Add files via upload
 
 
 ---## [v1.2.3] - 2026-12-04
 
-### Modifié
+### Changed
 
 * Update meteopanel.yaml
 * Update meteopanel.yaml
 * Update meteopanel.yaml
 * Update meteopanel.yaml
 * Rename image_dbd84ddc.jpg to meteopanel.jpg
-* Add files via upload
-* Update README.md
 * Rename image_ab64b4fa.jpg to screen_uk.jpg
-* Add files via upload
-* Update README.md
 * Rename image_e1969403.jpg to screen.jpg
-* Delete docs/screen.jpg
-* Add files via upload
-* Delete docs/todelete
 * Rename image_e1969403.jpg to screen.jpg
-* Delete docs/screen.jpg
-* Add files via upload
 * Update meteopanel.yaml
 
 
 ---## [v1.2.2] - 2026-12-04
 
-### Ajouté
+### Added
 
 * Add dynamic sleep duration config and awake periodic refresh
 * Add deep sleep support (30min cycle) with HA maintenance switch
 
-### Modifié
-
-* Update ci.yml
-* Update README.md
-* Update README.md
-
 
 ---## [v1.2.1] - 2026-12-03
 
-### Ajouté
+### Added
 
 * Add deep sleep support (30min cycle) for battery operation
 
-### Modifié
+### Changed
 
 * Update meteopanel.yaml
 * Update meteopanel.yaml
@@ -134,59 +74,35 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---## [v1.2.0] - 2026-11-29
 
-### Modifié
+### Changed
 
-* Update README.md
 * Update meteopanel.yaml
 * Update meteopanel.yaml
-* Update README.md
-* Update README.md
-* Update README.md
-* Update README.md
-* Update README.md
 
 
 ---## [v1.1.0] - 2026-11-29
 
-### Ajouté
+### Added
 
 * Add 4h hourly forecast page alongside 12h view
 
-### Modifié
+### Changed
 
-* Update README.md
-* Update README.md
 * Update meteopanel.yaml
-* Update ci.yml
-* Update ci.yml
-* Update ci.yml
 
 
 ---## [v1.0.1] - 2026-11-28
 
-### Ajouté
+### Added
 
 * Allow runtime configuration of city and OpenWeatherMap settings via Home Assistant / configuration dynamique via HA
 
-### Modifié
+### Changed
 
-* Update README.md
-* Update README.md
 * Create PULL_REQUEST_TEMPLATE.md
 * Create config.yml
 * Create feature_request.yml
 * Create bug_report.yml
-* Update README.md
-* Update README.md
-* Update README.md
-* Update README.md
-* Update README.md
-* Update README.md
-* Update README.md
-* Update ci.yml
-* Update ci.yml
-* Delete .github/workflows/todelete
-* Create ci.yml
 * Create todelete
 * Create CONTRIBUTING.md
 * Update .gitignore
@@ -194,15 +110,11 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---## [v1.0.0] - 2026-11-28
 
-### Modifié
+### Changed
 
-* Update README.md
 * Update meteopanel.yaml
 * Update meteopanel.yaml
 * Update meteopanel.yaml
-* Update README.md
-* Update README.md
-* Add files via upload
 * Create todelete
 * Create meteopanel.yaml
 * Initial commit
