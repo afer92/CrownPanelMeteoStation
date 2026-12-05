@@ -1,14 +1,14 @@
-# Changelog
+# Journal des modifications (Changelog)
 
-🇬🇧 **English** | 🇫🇷 **[Français](CHANGELOG.fr.md)**
+🇬🇧 **[English](CHANGELOG.md)** | 🇫🇷 **Français**
 
-All notable changes to **CrownPanelMeteoStation** are documented in this file.
+Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont documentées dans ce fichier.
 
 ---
 
 ## [Unreleased]
 
-### Changed
+### Modifié
 
 * Update meteopanel.yaml
 
@@ -16,7 +16,7 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ## [v1.2.5] - 2026-12-05
 
-### Changed
+### Modifié
 
 * Update meteopanel.yaml
 
@@ -24,17 +24,17 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ## [v1.2.4] - 2026-12-04
 
-### Added
+### Ajouté
 
-* **ui**: Add feels-like temperature, atmospheric pressure, and metric icons
-* **ui**: Add feels-like temperature, atmospheric pressure, and metric icons
-* **ui**: Add feels-like temperature, atmospheric pressure, and metric icons
+* **ui** : Add feels-like temperature, atmospheric pressure, and metric icons
+* **ui** : Add feels-like temperature, atmospheric pressure, and metric icons
+* **ui** : Add feels-like temperature, atmospheric pressure, and metric icons
 
 ---
 
 ## [v1.2.3] - 2026-12-04
 
-### Changed
+### Modifié
 
 * Update meteopanel.yaml
 * Update meteopanel.yaml
@@ -46,7 +46,7 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ## [v1.2.2] - 2026-12-04
 
-### Added
+### Ajouté
 
 * Add dynamic sleep duration config and awake periodic refresh
 * Add deep sleep support (30min cycle) with HA maintenance switch
@@ -55,11 +55,11 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ## [v1.2.1] - 2026-12-03
 
-### Added
+### Ajouté
 
 * Add deep sleep support (30min cycle) for battery operation
 
-### Changed
+### Modifié
 
 * Update meteopanel.yaml
 * Update meteopanel.yaml
@@ -69,7 +69,7 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ## [v1.2.0] - 2026-11-29
 
-### Changed
+### Modifié
 
 * Update meteopanel.yaml
 * Update meteopanel.yaml
@@ -78,11 +78,11 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ## [v1.1.0] - 2026-11-29
 
-### Added
+### Ajouté
 
 * Add 4h hourly forecast page alongside 12h view
 
-### Changed
+### Modifié
 
 * Update meteopanel.yaml
 
@@ -90,11 +90,11 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ## [v1.0.1] - 2026-11-28
 
-### Added
+### Ajouté
 
 * Allow runtime configuration of city and OpenWeatherMap settings via Home Assistant / configuration dynamique via HA
 
-### Changed
+### Modifié
 
 * Create PULL_REQUEST_TEMPLATE.md
 * Create config.yml
@@ -107,7 +107,7 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ## [v1.0.0] - 2026-11-28
 
-### Changed
+### Modifié
 
 * Update meteopanel.yaml
 * Update meteopanel.yaml
