@@ -15,9 +15,10 @@ body = """
 {% for group, commits in commits | group_by(attribute="group") %}
     ### {{ group | striptags | trim }}
     {% for commit in commits %}
-        * {% if commit.scope %}**{{ commit.scope }}** : {% endif %}{{ commit.message | upper_first }}\
+        * {% if commit.scope %}**{{ commit.scope }}**: {% endif %}{{ commit.message | upper_first }}\
     {% endfor %}
-{% endfor %}\n
+{% endfor %}
+
 ---
 """
 footer = """
@@ -43,12 +44,14 @@ trim = true
 conventional_commits = true
 filter_unconventional = false
 commit_parsers = [
-  { message = "^feat", group = "Ajouté" },
-  { message = "^fix", group = "Corrigé" },
-  { message = "^refactor", group = "Modifié" },
-  { message = "^perf", group = "Modifié" },
-  { message = "^docs", group = "Modifié" },
   { message = "^chore\\(release\\)", skip = true },
-  { message = ".*", group = "Modifié" },
+  { message = "^docs: update e-paper preview", skip = true },
+  { message = "^(Update|Create|Delete|Rename) (CHANGELOG|cliff|\\.github|docs/|README|ci\\.yml|generate)", skip = true },
+  { message = "^Add files via upload", skip = true },
+  { message = "^feat", group = "Added" },
+  { message = "^fix", group = "Fixed" },
+  { message = "^refactor", group = "Changed" },
+  { message = "^perf", group = "Changed" },
+  { message = ".*", group = "Changed" },
 ]
 sort_commits = "newest"
