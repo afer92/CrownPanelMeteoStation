@@ -1,6 +1,8 @@
-# Journal des modifications (Changelog)
+# Changelog
 
-Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont documentées dans ce fichier.
+🇬🇧 **English** | 🇫🇷 **[Français](CHANGELOG.fr.md)**
+
+All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ---
 
@@ -10,56 +12,56 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ## [v1.2.5] - 2026-12-05
 
-### Ajouté
-* **Boussole graphique de direction du vent (`cur_wind_deg`)** : Extraction de l'angle du vent (`wind_deg`) depuis OpenWeatherMap et dessin d'une boussole vectorielle dynamique (24×24 px) avec flèche orientée vers le sens du vent sous LVGL v9.
-* **Rendu de la boussole dans les aperçus** : Mise à jour de `docs/generate_preview.py` pour dessiner la boussole vectorielle sur les 6 captures d'écran générées.
+### Added
+* **Graphical wind direction compass (`cur_wind_deg`)**: Extracted wind angle (`wind_deg`) from OpenWeatherMap and drew a dynamic vector compass (24×24 px) with an arrow pointing in the wind direction using LVGL v9.
+* **Compass rendering in previews**: Updated `docs/generate_preview.py` to render the vector compass across all 6 generated screenshots.
 
-### Modifié
-* **Alignement de la colonne d'indicateurs (`top_layer`)** : Décalage des icônes et valeurs de droite (`x: 254` / `x: 280`) pour intégrer la boussole sans chevauchement avec la vitesse du vent.
+### Changed
+* **Indicators column alignment (`top_layer`)**: Shifted right-hand icons and values (`x: 254` / `x: 280`) to fit the compass without overlapping the wind speed.
 
 ---
 
 ## [v1.2.0] - 2026-12-04
 
-### Ajouté
-* **Température ressentie (`cur_feels_like`)** : Extraction du champ `feels_like` depuis OpenWeatherMap One Call 3.0 et affichage bilingue (`Ressenti XX°` / `Feels XX°`) sous la température principale.
-* **Pression atmosphérique (`cur_pressure`)** : Récupération et affichage en temps réel de la pression en hectopascals (`hPa`).
-* **Icônes dédiées aux indicateurs (`icon_xs`)** : Chargement des glyphes Material Design Icons (20 px) pour le vent, l'humidité et la pression atmosphérique.
-* **Génération automatique d'aperçus bilingues** : Mise à jour de `docs/generate_preview.py` et ajout d'un workflow GitHub Actions pour produire les 6 captures d'écran (`screen_*.jpg` et `screen_en_*.jpg`).
+### Added
+* **Feels-like temperature (`cur_feels_like`)**: Extracted the `feels_like` field from OpenWeatherMap One Call 3.0 and added bilingual display (`Ressenti XX°` / `Feels XX°`) below the main temperature.
+* **Atmospheric pressure (`cur_pressure`)**: Fetched and displayed real-time pressure in hectopascals (`hPa`).
+* **Dedicated indicator icons (`icon_xs`)**: Loaded Material Design Icons glyphs (20 px) for wind, humidity, and atmospheric pressure.
+* **Automated bilingual preview generation**: Updated `docs/generate_preview.py` and added a GitHub Actions workflow to generate all 6 screenshots (`screen_*.jpg` and `screen_en_*.jpg`).
 
-### Modifié
-* **Agencement de la zone supérieure (`top_layer`)** : Rééquilibrage des coordonnées de l'icône météo, de la température principale et de la colonne d'indicateurs pour intégrer la température ressentie et la troisième ligne de données sans chevauchement.
-* **Documentation (`README.md`)** : Intégration des galeries comparatives côte à côte pour les versions française et anglaise, et correction des liens d'ancrage du sommaire.
+### Changed
+* **Top area layout (`top_layer`)**: Rebalanced coordinates for the weather icon, main temperature, and indicators column to fit the feels-like temperature and the third data row without overlap.
+* **Documentation (`README.md`)**: Added side-by-side comparison galleries for the French and English versions, and fixed table of contents anchor links.
 
 ---
 
 ## [v1.1.0] - 2026-12-04
 
-### Ajouté
-* **Sélecteur de langue bilingue (`Français` / `English`)** : Ajout de l'entité `select` (`cfg_language`) dans Home Assistant avec sauvegarde persistante en mémoire flash (`restore_value: true`).
-* **Localisation dynamique de l'interface** : Traduction automatique des jours de la semaine (`Dim..Sam` / `Sun..Sat`), du suffixe d'en-tête (`4j` / `4d`) et des légendes du pied de page lors du changement de langue.
-* **Styles LVGL partagés (`style_definitions`)** : Création des styles réutilisables `style_sep` et `style_col` pour unifier l'apparence des séparateurs et des colonnes de prévisions.
+### Added
+* **Bilingual language selector (`Français` / `English`)**: Added the `select` entity (`cfg_language`) in Home Assistant with persistent flash storage (`restore_value: true`).
+* **Dynamic UI localization**: Automatically translated weekdays (`Dim..Sam` / `Sun..Sat`), header suffix (`4j` / `4d`), and footer captions when switching languages.
+* **Shared LVGL styles (`style_definitions`)**: Created reusable `style_sep` and `style_col` styles to unify the appearance of separators and forecast columns.
 
-### Modifié
-* **Factorisation de l'interface via `top_layer`** : Déplacement de la météo actuelle (icône, température, vent, humidité), des lignes de séparation et de l'horodatage de mise à jour sur une couche commune aux 3 pages (`12h`, `4h` et `4j`).
-* **Mise à jour simplifiée de la ville (`cfg_city_name`)** : L'événement `on_value` appelle désormais directement `script.execute: update_ui` afin de préserver le suffixe de langue dans l'en-tête.
-* **Séparateurs graphiques natifs** : Remplacement des conteneurs `obj` de 2 pixels par des widgets `line` natifs LVGL pour un rendu monochrome 1-bit net.
+### Changed
+* **UI refactoring via `top_layer`**: Moved current weather (icon, temperature, wind, humidity), separator lines, and last-updated timestamp onto a shared layer across all 3 pages (`12h`, `4h`, and `4d`).
+* **Simplified city name updates (`cfg_city_name`)**: The `on_value` event now directly calls `script.execute: update_ui` to preserve the language suffix in the header.
+* **Native graphical separators**: Replaced 2-pixel `obj` containers with native LVGL `line` widgets for crisp 1-bit monochrome rendering.
 
-### Corrigé
-* **Visibilité des lignes de séparation** : Suppression de l'écrasement par les bordures grises par défaut de LVGL qui rendaient les séparateurs invisibles sur écran E-Paper.
-* **Centrage des colonnes de prévisions** : Ajout de `flex_align_track: CENTER` et `scrollbar_mode: "OFF"` sur chaque conteneur Flexbox pour centrer parfaitement les textes et icônes.
-* **Bandeau supérieur noir** : Suppression des coins arrondis et bordures par défaut (`radius: 0`, `border_width: 0`) sur la barre d'en-tête.
-* **Compatibilité ESPHome C++** : Utilisation de `active_index().value_or(0)` au lieu de `.state` / `.current_option()` pour évaluer la langue active sans erreur de compilation ni problème de comparaison de pointeurs.
+### Fixed
+* **Separator line visibility**: Removed default LVGL gray border overrides that made separators invisible on the E-Paper display.
+* **Forecast column centering**: Added `flex_align_track: CENTER` and `scrollbar_mode: "OFF"` to each Flexbox container to properly center text and icons.
+* **Top black banner**: Removed default rounded corners and borders (`radius: 0`, `border_width: 0`) on the header bar.
+* **ESPHome C++ compatibility**: Used `active_index().value_or(0)` instead of `.state` / `.current_option()` to evaluate the active language without compilation errors or pointer comparison issues.
 
 ---
 
-## [v1.0.0] - Version initiale
+## [v1.0.0] - Initial Release
 
-### Ajouté
-* **Tableau de bord météo autonome** pour écran **Elecrow CrowPanel 4.2" E-Paper (400×300 px)** sous ESPHome et LVGL.
-* **Trois pages de prévisions** : vue `12h` (pas de 3h), vue `4h` (pas de 1h) et vue `4j` (J+1 à J+4) via l'API **OpenWeatherMap One Call 3.0**.
-* **Gestion avancée de l'énergie (`deep_sleep`)** : Réveil périodique configurable depuis Home Assistant (5 à 240 min) et mode maintenance OTA (`input_boolean.ota_mod_crow`).
-* **Navigation matérielle complète** : Support des boutons physiques Menu (`GPIO2`), Back (`GPIO1`), confirmation molette (`GPIO5`) et encodeur rotatif (`GPIO6` / `GPIO4`).
+### Added
+* **Standalone weather dashboard** for the **Elecrow CrowPanel 4.2" E-Paper (400×300 px)** display running ESPHome and LVGL.
+* **Three forecast pages**: `12h` view (3h step), `4h` view (1h step), and `4d` view (D+1 to D+4) powered by the **OpenWeatherMap One Call 3.0** API.
+* **Advanced power management (`deep_sleep`)**: Configurable periodic wake-up from Home Assistant (5 to 240 min) and OTA maintenance mode (`input_boolean.ota_mod_crow`).
+* **Full hardware navigation**: Support for physical Menu (`GPIO2`), Back (`GPIO1`), wheel click (`GPIO5`), and rotary encoder (`GPIO6` / `GPIO4`) buttons.
 
 [Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...HEAD
 [v1.2.5]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.0...v1.2.5
