@@ -353,6 +353,14 @@ time:
   - platform: sntp
     id: sntp_time
     timezone: "Europe/Paris"
+    servers:
+      - 0.fr.pool.ntp.org
+      - 1.fr.pool.ntp.org
+      - pool.ntp.org
+    on_time_sync:
+      then:
+        - logger.log: "Heure SNTP synchronisee -> MAJ UI"
+        - script.execute: update_ui
 
 interval:
   - interval: 1min
@@ -991,6 +999,11 @@ script:
                             if (t.is_valid()) {
                               id(last_update_hour) = t.hour;
                               id(last_update_min) = t.minute;
+                            } else {
+                              time_t cur_ts = current["dt"].as<long>();
+                              struct tm *cur_tm = localtime(&cur_ts);
+                              id(last_update_hour) = cur_tm->tm_hour;
+                              id(last_update_min) = cur_tm->tm_min;
                             }
                             ESP_LOGI("owm", "OneCall 3.0 OK: %.1fC code=%d", id(cur_temp), id(cur_code));
                             return true;
@@ -1044,6 +1057,8 @@ script:
           char time_buf[16] = "--:--";
           if (t.is_valid()) {
             snprintf(time_buf, sizeof(time_buf), "%02d:%02d", t.hour, t.minute);
+          } else if (id(last_update_hour) >= 0) {
+            snprintf(time_buf, sizeof(time_buf), "%02d:%02d", id(last_update_hour), id(last_update_min));
           }
 
           // Mise à jour Heures, Villes & Pieds de page selon la langue
