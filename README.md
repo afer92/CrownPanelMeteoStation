@@ -21,7 +21,7 @@
 ### 📑 Sommaire
 1. [📋 Présentation](#1--présentation)
 2. [✨ Fonctionnalités](#2--fonctionnalités)
-3. [🔌 Brochage Matériel (ESP32-S3)](#3--brochage-matériel-esp32-s3)
+3. [🔌 Brochage & Contrôles Matériels (ESP32-S3)](#3--brochage--contrôles-matériels-esp32-s3)
 4. [🚀 Installation Rapide en un Clic (Web Flasher)](#4--installation-rapide-en-un-clic-web-flasher)
 5. [⚙️ Installation Manuelle (Compilation ESPHome)](#5-️-installation-manuelle-compilation-esphome)
 6. [🙏 Crédits](#6--crédits)
@@ -32,34 +32,34 @@ Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4
 ### 2. ✨ Fonctionnalités
 
 * **Trois vues météo navigables** :
-  * **Vue 12h** : Prévisions par pas de 3 heures (`+3h`, `+6h`, `+9h`, `+12h`).
-  * **Vue 4h** : Prévisions horaires détaillées (`+1h`, `+2h`, `+3h`, `+4h`).
-  * **Vue 4j** : Tendances sur 4 jours (`J+1` à `J+4`) avec températures min/max et probabilités de précipitations.
+  * **Vue 12h** : Prévisions par pas de 3 heures (`+3h`, `+6h`, `+9h`, `+12h`) avec probabilité et cumul de précipitations (`mm`).
+  * **Vue 4h** : Prévisions horaires détaillées (`+1h`, `+2h`, `+3h`, `+4h`) avec probabilité et cumul de précipitations (`mm`).
+  * **Vue 4j** : Tendances sur 4 jours (`J+1` à `J+4`) avec températures min/max, probabilité et cumul journalier de précipitations (`mm`).
 * **Météo actuelle complète (`top_layer` commun)** :
-  * Icône météo dynamique (jour/nuit), température actuelle et **température ressentie** (`Ressenti` / `Feels`).
-  * Vitesse du vent (`km/h`), taux d'humidité (`%`) et **pression atmosphérique** (`hPa`) accompagnés de leurs icônes dédiées.
+  * Icône météo dynamique (jour/nuit), température actuelle, **température ressentie** (`Ressenti` / `Feels`) et débit de précipitations actuel (`mm/h`) affiché automatiquement en cas de pluie ou de neige.
+  * Vitesse du vent (`km/h`) accompagnée d'une **boussole vectorielle dynamique** indiquant la direction du vent, taux d'humidité (`%`) et **pression atmosphérique** (`hPa`).
 * **Interface bilingue (Français / English)** : Basculement à la volée depuis Home Assistant (jours de la semaine, titres et pieds de page).
 * **Gestion intelligente de l'énergie (`deep_sleep`)** :
   * Réveil périodique configurable (5 à 240 minutes) pour maximiser l'autonomie sur batterie.
   * Mode maintenance OTA pilotable depuis Home Assistant (`input_boolean.ota_mod_crow`) pour bloquer la mise en veille lors des mises à jour.
 * **Configuration dynamique sans recompilation** : Modification de la ville, de la clé API, des coordonnées GPS, de la langue et de la durée de veille directement depuis Home Assistant.
 
-### 3. 🔌 Brochage Matériel (ESP32-S3)
+### 3. 🔌 Brochage & Contrôles Matériels (ESP32-S3)
 
-| Composant | Fonction | Broche (GPIO) |
-| :--- | :--- | :--- |
-| **Écran e-Paper** | Alimentation (`epd_power`) | `GPIO 7` |
-| | `MOSI` (SPI) | `GPIO 11` |
-| | `CLK` (SPI) | `GPIO 12` |
-| | `CS` | `GPIO 45` |
-| | `DC` | `GPIO 46` |
-| | `RESET` | `GPIO 47` |
-| | `BUSY` | `GPIO 48` |
-| **Boutons & Encodeur** | Bouton Back | `GPIO 1` |
-| | Bouton Menu | `GPIO 2` |
-| | Encodeur Pin B | `GPIO 4` |
-| | Bouton Confirm | `GPIO 5` |
-| | Encodeur Pin A | `GPIO 6` |
+| Composant | Fonction | Broche (GPIO) | Action / Rôle |
+| :--- | :--- | :--- | :--- |
+| **Écran e-Paper** | Alimentation (`epd_power`) | `GPIO 7` | Contrôle matériel de l'alimentation écran |
+| | `MOSI` (SPI) | `GPIO 11` | Données SPI |
+| | `CLK` (SPI) | `GPIO 12` | Horloge SPI |
+| | `CS` | `GPIO 45` | Chip Select |
+| | `DC` | `GPIO 46` | Data / Command |
+| | `RESET` | `GPIO 47` | Réinitialisation écran |
+| | `BUSY` | `GPIO 48` | État d'occupation écran |
+| **Boutons & Encodeur** | Bouton Back | `GPIO 1` | **Appui court** : Vue précédente |
+| | Bouton Menu | `GPIO 2` | **Veille** : Réveil & MAJ • **Appui court** : Vue suivante • **Appui long (>1s)** : Rafraîchissement complet écran |
+| | Encodeur Pin B | `GPIO 4` | Navigation rotative |
+| | Bouton Confirm | `GPIO 5` | **Appui court** : Actualisation météo immédiate |
+| | Encodeur Pin A | `GPIO 6` | Navigation rotative |
 
 ### 4. 🚀 Installation Rapide en un Clic (Web Flasher)
 Flashez le firmware directement depuis votre navigateur (**Chrome** ou **Edge**) sans aucune compilation requise :
@@ -127,7 +127,7 @@ owm_lon: "2.2567"    # Longitude de votre ville
 ### 📑 Table of Contents
 1. [📋 Overview](#1--overview)
 2. [✨ Features](#2--features)
-3. [🔌 Hardware Pinout (ESP32-S3)](#3--hardware-pinout-esp32-s3)
+3. [🔌 Hardware Pinout & Controls (ESP32-S3)](#3--hardware-pinout--controls-esp32-s3)
 4. [🚀 One-Click Quick Install (Web Flasher)](#4--one-click-quick-install-web-flasher)
 5. [⚙️ Manual Setup (ESPHome Compile)](#5-️-manual-setup-esphome-compile)
 6. [🙏 Credits](#6--credits)
@@ -138,34 +138,34 @@ This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×30
 ### 2. ✨ Features
 
 * **Three Navigable Forecast Views**:
-  * **12h View**: 3-hour step forecast (`+3h`, `+6h`, `+9h`, `+12h`).
-  * **4h View**: Hourly detailed forecast (`+1h`, `+2h`, `+3h`, `+4h`).
-  * **4d View**: 4-day outlook (`D+1` to `D+4`) with min/max temperatures and precipitation probability.
+  * **12h View**: 3-hour step forecast (`+3h`, `+6h`, `+9h`, `+12h`) with precipitation probability and volume (`mm`).
+  * **4h View**: Hourly detailed forecast (`+1h`, `+2h`, `+3h`, `+4h`) with precipitation probability and volume (`mm`).
+  * **4d View**: 4-day outlook (`D+1` to `D+4`) with min/max temperatures, precipitation probability, and daily volume (`mm`).
 * **Comprehensive Current Weather (`top_layer`)**:
-  * Dynamic day/night weather icon, current temperature, and **feels-like temperature** (`Ressenti` / `Feels`).
-  * Wind speed (`km/h`), humidity (`%`), and **atmospheric pressure** (`hPa`) with dedicated icons.
+  * Dynamic day/night weather icon, current temperature, **feels-like temperature** (`Ressenti` / `Feels`), and current precipitation rate (`mm/h`) automatically shown during rain or snow.
+  * Wind speed (`km/h`) paired with a **dynamic vector compass** showing wind direction, humidity (`%`), and **atmospheric pressure** (`hPa`).
 * **Bilingual UI (French / English)**: Switch dynamically from Home Assistant (weekday names, headers, and footer labels).
 * **Smart Power Management (`deep_sleep`)**:
   * Configurable wake-up interval (5 to 240 minutes) to maximize battery life.
   * OTA maintenance mode controlled from Home Assistant (`input_boolean.ota_mod_crow`) to prevent sleep during firmware updates.
 * **Dynamic Configuration without Recompiling**: Update city name, API key, GPS coordinates, language, and sleep duration directly from Home Assistant.
 
-### 3. 🔌 Hardware Pinout (ESP32-S3)
+### 3. 🔌 Hardware Pinout & Controls (ESP32-S3)
 
-| Component | Function | Pin (GPIO) |
-| :--- | :--- | :--- |
-| **E-Paper Display** | Power Enable (`epd_power`) | `GPIO 7` |
-| | `MOSI` (SPI) | `GPIO 11` |
-| | `CLK` (SPI) | `GPIO 12` |
-| | `CS` | `GPIO 45` |
-| | `DC` | `GPIO 46` |
-| | `RESET` | `GPIO 47` |
-| | `BUSY` | `GPIO 48` |
-| **Buttons & Encoder** | Back Button | `GPIO 1` |
-| | Menu Button | `GPIO 2` |
-| | Rotary Encoder Pin B | `GPIO 4` |
-| | Confirm Button | `GPIO 5` |
-| | Rotary Encoder Pin A | `GPIO 6` |
+| Component | Function | Pin (GPIO) | Action / Role |
+| :--- | :--- | :--- | :--- |
+| **E-Paper Display** | Power Enable (`epd_power`) | `GPIO 7` | Display hardware power control |
+| | `MOSI` (SPI) | `GPIO 11` | SPI Data |
+| | `CLK` (SPI) | `GPIO 12` | SPI Clock |
+| | `CS` | `GPIO 45` | Chip Select |
+| | `DC` | `GPIO 46` | Data / Command |
+| | `RESET` | `GPIO 47` | Display Reset |
+| | `BUSY` | `GPIO 48` | Display Busy Status |
+| **Buttons & Encoder** | Back Button | `GPIO 1` | **Short press**: Previous view |
+| | Menu Button | `GPIO 2` | **Sleep**: Wakeup & refresh • **Short press**: Next view • **Long press (>1s)**: Full display refresh |
+| | Rotary Encoder Pin B | `GPIO 4` | Rotary navigation |
+| | Confirm Button | `GPIO 5` | **Short press**: Immediate weather refresh |
+| | Rotary Encoder Pin A | `GPIO 6` | Rotary navigation |
 
 ### 4. 🚀 One-Click Quick Install (Web Flasher)
 Flash the firmware directly from your desktop browser (**Chrome** or **Edge**) with zero compilation required:
