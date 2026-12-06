@@ -6,6 +6,15 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ---
 
+## [v1.2.7] - 2026-12-06
+
+### What's New & Fixes
+* **Top bar clock fix:** Moved the header widgets (`lbl_topbar_city` and `lbl_topbar_time`) to the LVGL `top_layer` with explicit coordinates to resolve the alignment issue preventing the time from displaying in the top-right corner.
+* **Explicit font glyphs:** Added numbers, the `:` separator, and accented characters to `font_title` to ensure proper rendering.
+* **Live minute updates:** Automatically refreshes the UI every minute when deep sleep is disabled (`prevent_deep_sleep` active).
+
+---
+
 ## [v1.2.6] - 2026-12-05
 
 This release adds dynamic real-time precipitation intensity (rain and snow) as well as expected precipitation totals across all forecast views.
@@ -151,7 +160,8 @@ This release introduces **Deep Sleep** support to enable standalone battery-powe
 
 ---
 
-[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.6...HEAD
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.7...HEAD
+[v1.2.7]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.6...v1.2.7
 [v1.2.6]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...v1.2.6
 [v1.2.5]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.4...v1.2.5
 [v1.2.4]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.3...v1.2.4

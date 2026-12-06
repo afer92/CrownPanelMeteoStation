@@ -6,6 +6,15 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---
 
+## [v1.2.7] - 2026-12-06
+
+### Nouveautés et corrections
+* **Correction de l'heure dans la barre supérieure :** Déplacement de l'en-tête (`lbl_topbar_city` et `lbl_topbar_time`) dans le `top_layer` LVGL avec des coordonnées explicites afin de corriger le problème d'alignement qui masquait l'heure en haut à droite.
+* **Intégration complète des glyphes :** Ajout explicite des chiffres, du séparateur `:` et des caractères accentués sur la police `font_title`.
+* **Actualisation continue en mode éveillé :** Rafraîchissement automatique de l'affichage chaque minute lorsque le mode veille (*deep sleep*) est désactivé (`prevent_deep_sleep` actif).
+
+---
+
 ## [v1.2.6] - 2026-12-05
 
 Cette mise à jour ajoute l'affichage dynamique des précipitations (pluie et neige) en temps réel ainsi que les cumuls prévus sur l'ensemble des vues de prévisions.
@@ -151,7 +160,8 @@ Cette mise à jour introduit le mode **Deep Sleep (veille profonde)** afin de re
 
 ---
 
-[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.6...HEAD
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.7...HEAD
+[v1.2.7]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.6...v1.2.7
 [v1.2.6]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...v1.2.6
 [v1.2.5]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.4...v1.2.5
 [v1.2.4]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.3...v1.2.4
