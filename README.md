@@ -6,6 +6,8 @@
 [![ESPHome](https://img.shields.io/badge/ESPHome-2026.11-grey)](https://esphome.io)
 [![License](https://img.shields.io/badge/GPL%20v3-grey)](https://github.com/afer92/CrownPanelMeteoStation/blob/main/LICENSE)
 
+📋 **[Changelog (EN)](CHANGELOG.md)** | **[Changelog (FR)](CHANGELOG.fr.md)** | 🤝 **[Contributing](CONTRIBUTING.md)**
+
 [🇫🇷 Version Française](#-version-française) | [🇬🇧 English Version](#-english-version)
 
 | Vue 12h (pas 3h) | Vue 4h (pas 1h) | Vue 4j (J+1..J+4) |
