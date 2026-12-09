@@ -729,6 +729,16 @@ lvgl:
           radius: 0
           scrollbar_mode: "OFF"
 
+      - label:
+          id: lbl_bat_low
+          align: BOTTOM_MID
+          x: 24
+          y: -2
+          text_font: font_small
+          text_color: 0x000000
+          hidden: true
+          text: "!"
+          
   pages:
     # ==========================================
     # PAGE 1 : PREVISIONS SUR 12H (+3/+6/+9/+12)
@@ -1126,6 +1136,7 @@ script:
           lv_label_set_text(id(lbl_footer_d), is_en ? "View 4d (D+1..D+4)" : "Vue 4j (J+1..J+4)");
 
           // Jauge batterie (indépendante de weather_valid)
+          static bool bat_low_active = false;
           float bat = id(battery_level).state;
           int fill_w = 0;
           if (!isnan(bat)) {
@@ -1133,8 +1144,17 @@ script:
             if (bat > 100.0f) bat = 100.0f;
             fill_w = (int)roundf(bat * 20.0f / 100.0f);
             if (bat > 0.0f && fill_w < 1) fill_w = 1;
+
+            if (bat <= 20.0f) {
+              bat_low_active = true;
+            } else if (bat >= 25.0f) {
+              bat_low_active = false;
+            }
+          } else {
+            bat_low_active = false;
           }
           lv_obj_set_width(id(bat_fill), fill_w);
+          lv_obj_set_hidden(id(lbl_bat_low), !bat_low_active);
 
           // Mise à jour Météo Actuelle (unique grâce au top_layer)
           std::string cur_ico = get_icon(id(cur_code), id(cur_is_night));
