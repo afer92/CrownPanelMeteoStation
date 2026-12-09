@@ -6,6 +6,46 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ---
 
+## [v1.2.8] - 2026-12-09
+
+## v1.2.8 — Suivi batterie (HA + e-Paper) / Battery monitoring (HA + e-Paper)
+
+### Français
+
+#### Nouveautés
+- **Capteurs batterie dans Home Assistant** : ajout de `Tension batterie` (diagnostic, `GPIO8` avec pont diviseur `×2`) et `Niveau de batterie` (`%`, `device_class: battery`).
+- **Jauge graphique sur l'écran** : icône de pile centrée en bas de `lvgl.top_layer`, partagée sur les vues **12h**, **4h** et **4j**.
+
+#### Améliorations
+- Mise à jour de la jauge dans `update_ui` même avant validation des données OpenWeatherMap (`weather_valid`).
+- Rafraîchissement forcé de la tension et du pourcentage au début de `fetch_weather` (cycle deep sleep 30 min et mode maintenance HA).
+- Substitution `bat_adc_pin` configurée sur `GPIO8` et vérifiée sur **CrowPanel 4.2" v1.2** (`4,2 V` ADC / multimètre).
+
+#### Notes de mise à jour
+- Conversion actuelle linéaire (`3,30 V` → `0 %`, `4,20 V` → `100 %`).
+- Branché en USB-C, la tension reflète la charge et peut afficher une batterie pleine.
+- Si l'entité apparaît indisponible pendant le deep sleep sur une installation existante, supprimer puis réajouter l'appareil dans Home Assistant.
+
+---
+
+### English
+
+#### What's New
+- **Battery sensors in Home Assistant**: added `Tension batterie` (diagnostic, `GPIO8` with `×2` voltage divider) and `Niveau de batterie` (`%`, `device_class: battery`).
+- **On-screen battery gauge**: battery icon centered at the bottom of `lvgl.top_layer`, shared across the **12h**, **4h**, and **4d** views.
+
+#### Improvements
+- Updated the gauge in `update_ui` even before OpenWeatherMap data is valid (`weather_valid`).
+- Forced voltage and percentage refresh at the start of `fetch_weather` (30-min deep sleep cycle and HA maintenance mode).
+- Configured `bat_adc_pin` on `GPIO8` and verified on **CrowPanel 4.2" v1.2** (`4.2 V` ADC / multimeter).
+
+#### Upgrade Notes
+- Current percentage mapping is linear (`3.30 V` → `0%`, `4.20 V` → `100%`).
+- While plugged into USB-C, the measured voltage reflects charging and may report full.
+- If the entity shows as unavailable during deep sleep on an existing setup, remove and re-add the device in Home Assistant.
+
+---
+
 ## [v1.2.7] - 2026-12-06
 
 ### What's New & Fixes
@@ -160,7 +200,8 @@ This release introduces **Deep Sleep** support to enable standalone battery-powe
 
 ---
 
-[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.7...HEAD
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.8...HEAD
+[v1.2.8]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.7...v1.2.8
 [v1.2.7]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.6...v1.2.7
 [v1.2.6]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.5...v1.2.6
 [v1.2.5]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.4...v1.2.5
