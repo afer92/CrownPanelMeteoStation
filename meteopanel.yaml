@@ -11,6 +11,7 @@ substitutions:
   mdi_file: "v7.4.47/fonts/materialdesignicons-webfont.ttf"
   owm_host: "api.openweathermap.org"
   owm_path: "/data/3.0/onecall"
+  bat_adc_pin: GPIO8 
 
 esphome:
   name: crowpanel_epaper
@@ -343,6 +344,36 @@ sensor:
     id: uptime_sensor
     update_interval: 60s
 
+  - platform: adc
+    pin: ${bat_adc_pin}
+    id: battery_voltage
+    name: "Tension batterie"
+    entity_category: diagnostic
+    attenuation: 12db
+    update_interval: 60s
+    filters:
+      - multiply: 2.0   # Pont diviseur 1/2 typique ; à calibrer au multimètre
+
+  - platform: template
+    id: battery_level
+    name: "Niveau de batterie"
+    device_class: battery
+    state_class: measurement
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: |-
+      float v = id(battery_voltage).state;
+      if (isnan(v)) return {};
+      // Courbe Li-Po simple 3.30 V (0 %) -> 4.20 V (100 %)
+      float pct = (v - 3.30f) / (4.20f - 3.30f) * 100.0f;
+      if (pct < 0.0f) pct = 0.0f;
+      if (pct > 100.0f) pct = 100.0f;
+      return pct;
+    on_value:
+      then:
+        - script.execute: update_ui
+    
 text_sensor:
   - platform: wifi_info
     ip_address:
@@ -657,6 +688,44 @@ lvgl:
           y: -2
           text: ""
 
+      # Jauge batterie graphique (centrée en bas)
+      - obj:
+          id: bat_outline
+          align: BOTTOM_MID
+          x: 0
+          y: -4
+          width: 28
+          height: 12
+          bg_opa: TRANSP
+          border_width: 2
+          border_color: 0x000000
+          radius: 2
+          pad_all: 2
+          scrollbar_mode: "OFF"
+          widgets:
+            - obj:
+                id: bat_fill
+                x: 0
+                y: 0
+                width: 0
+                height: 4
+                bg_color: 0x000000
+                bg_opa: COVER
+                border_width: 0
+                radius: 0
+                scrollbar_mode: "OFF"
+      - obj:
+          align: BOTTOM_MID
+          x: 16
+          y: -7
+          width: 3
+          height: 6
+          bg_color: 0x000000
+          bg_opa: COVER
+          border_width: 0
+          radius: 0
+          scrollbar_mode: "OFF"
+
   pages:
     # ==========================================
     # PAGE 1 : PREVISIONS SUR 12H (+3/+6/+9/+12)
@@ -875,6 +944,8 @@ script:
       - globals.set:
           id: awake_minutes_counter
           value: "0"
+      - component.update: battery_voltage
+      - component.update: battery_level
       - wait_until:
           condition:
             and:
@@ -1050,6 +1121,17 @@ script:
           lv_label_set_text(id(lbl_footer_12), is_en ? "View 12h (step 3h)" : "Vue 12h (pas 3h)");
           lv_label_set_text(id(lbl_footer_4), is_en ? "View 4h (step 1h)" : "Vue 4h (pas 1h)");
           lv_label_set_text(id(lbl_footer_d), is_en ? "View 4d (D+1..D+4)" : "Vue 4j (J+1..J+4)");
+
+          // Jauge batterie (indépendante de weather_valid)
+          float bat = id(battery_level).state;
+          int fill_w = 0;
+          if (!isnan(bat)) {
+            if (bat < 0.0f) bat = 0.0f;
+            if (bat > 100.0f) bat = 100.0f;
+            fill_w = (int)roundf(bat * 20.0f / 100.0f);
+            if (bat > 0.0f && fill_w < 1) fill_w = 1;
+          }
+          lv_obj_set_width(id(bat_fill), fill_w);
 
           // Mise à jour Météo Actuelle (unique grâce au top_layer)
           std::string cur_ico = get_icon(id(cur_code), id(cur_is_night));
