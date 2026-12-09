@@ -365,11 +365,14 @@ sensor:
     lambda: |-
       float v = id(battery_voltage).state;
       if (isnan(v)) return {};
-      // Courbe Li-Po simple 3.30 V (0 %) -> 4.20 V (100 %)
-      float pct = (v - 3.30f) / (4.20f - 3.30f) * 100.0f;
-      if (pct < 0.0f) pct = 0.0f;
-      if (pct > 100.0f) pct = 100.0f;
-      return pct;
+      if (v >= 4.18f) return 100.0f;
+      if (v >= 4.06f) return 90.0f + (v - 4.06f) / (4.18f - 4.06f) * 10.0f;
+      if (v >= 3.95f) return 75.0f + (v - 3.95f) / (4.06f - 3.95f) * 15.0f;
+      if (v >= 3.82f) return 50.0f + (v - 3.82f) / (3.95f - 3.82f) * 25.0f;
+      if (v >= 3.70f) return 25.0f + (v - 3.70f) / (3.82f - 3.70f) * 25.0f;
+      if (v >= 3.55f) return 10.0f + (v - 3.55f) / (3.70f - 3.55f) * 15.0f;
+      if (v >= 3.40f) return (v - 3.40f) / (3.55f - 3.40f) * 10.0f;
+      return 0.0f;
     on_value:
       then:
         - script.execute: update_ui
