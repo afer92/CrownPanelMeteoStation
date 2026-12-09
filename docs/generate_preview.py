@@ -212,7 +212,7 @@ pages = [
         "wind_deg": 225,
         "cur_icon": ICON_PARTLY_CLOUDY,
         "cur_precip": 0.0,
-        "bat_pct": 25,
+        "bat_pct": 15,
         "columns": [
             {"top": "Sam", "icon": ICON_RAINY, "temp": "11/6°", "pop": "70%", "precip": 4.2},
             {"top": "Dim", "icon": ICON_PARTLY_CLOUDY, "temp": "10/4°", "pop": "20%"},
