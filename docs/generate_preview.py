@@ -74,6 +74,30 @@ def draw_wind_compass(draw, x, y, wind_deg):
     draw.line([p2, p1, p4], fill=BLACK, width=3)
 
 
+def draw_battery_gauge(draw, bat_pct):
+    """Dessine la jauge batterie LVGL (BOTTOM_MID, 28x12 + plot 3x6)."""
+    pct = max(0.0, min(100.0, float(bat_pct)))
+
+    x0 = W // 2 - 14
+    y0 = H - 4 - 12
+    x1 = x0 + 27
+    y1 = y0 + 11
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=2, outline=BLACK, width=2)
+
+    fill_w = round(pct * 20.0 / 100.0)
+    if pct > 0.0 and fill_w < 1:
+        fill_w = 1
+    if fill_w > 0:
+        fx0 = x0 + 4
+        fy0 = y0 + 4
+        draw.rectangle([fx0, fy0, fx0 + fill_w - 1, fy0 + 3], fill=BLACK)
+
+    cx_cap = W // 2 + 16
+    cap_x0 = cx_cap - 1
+    cap_y0 = H - 7 - 6
+    draw.rectangle([cap_x0, cap_y0, cap_x0 + 2, cap_y0 + 5], fill=BLACK)
+
+
 def render_screen(
     filename,
     title_left,
@@ -83,6 +107,7 @@ def render_screen(
     wind_deg=225,
     cur_icon=ICON_PARTLY_CLOUDY,
     cur_precip=0.0,
+    bat_pct=75,
 ):
     img = Image.new("RGB", (W, H), WHITE)
     draw = ImageDraw.Draw(img)
@@ -134,6 +159,7 @@ def render_screen(
 
     # --- PIED DE PAGE ---
     draw.text((8, H - 2), footer_left, font=font_small, fill=BLACK, anchor="lb")
+    draw_battery_gauge(draw, bat_pct)
     draw.text((W - 8, H - 2), "Upd 13:35", font=font_small, fill=BLACK, anchor="rb")
 
     output_path = os.path.join("docs", filename)
