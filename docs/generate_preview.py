@@ -177,6 +177,7 @@ pages = [
         "wind_deg": 225,
         "cur_icon": ICON_PARTLY_CLOUDY,
         "cur_precip": 0.0,
+        "bat_pct": 90,
         "columns": [
             {"top": "16:00", "icon": ICON_PARTLY_CLOUDY, "temp": "12°", "pop": "10%"},
             {"top": "19:00", "icon": ICON_CLOUDY, "temp": "9°", "pop": "20%"},
@@ -192,6 +193,7 @@ pages = [
         "wind_deg": 225,
         "cur_icon": ICON_PARTLY_CLOUDY,
         "cur_precip": 0.0,
+        "bat_pct": 60,
         "columns": [
             {"top": "14:00", "icon": ICON_PARTLY_CLOUDY, "temp": "11°", "pop": "5%"},
             {"top": "15:00", "icon": ICON_PARTLY_CLOUDY, "temp": "12°", "pop": "10%"},
@@ -207,6 +209,7 @@ pages = [
         "wind_deg": 225,
         "cur_icon": ICON_PARTLY_CLOUDY,
         "cur_precip": 0.0,
+        "bat_pct": 25,
         "columns": [
             {"top": "Sam", "icon": ICON_RAINY, "temp": "11/6°", "pop": "70%", "precip": 4.2},
             {"top": "Dim", "icon": ICON_PARTLY_CLOUDY, "temp": "10/4°", "pop": "20%"},
@@ -222,6 +225,7 @@ pages = [
         "wind_deg": 270,
         "cur_icon": ICON_RAINY,
         "cur_precip": 1.2,
+        "bat_pct": 100,
         "columns": [
             {"top": "16:00", "icon": ICON_PARTLY_CLOUDY, "temp": "12°", "pop": "10%"},
             {"top": "19:00", "icon": ICON_CLOUDY, "temp": "9°", "pop": "20%"},
@@ -237,6 +241,7 @@ pages = [
         "wind_deg": 270,
         "cur_icon": ICON_RAINY,
         "cur_precip": 1.2,
+        "bat_pct": 50,
         "columns": [
             {"top": "14:00", "icon": ICON_RAINY, "temp": "11°", "pop": "60%", "precip": 0.5},
             {"top": "15:00", "icon": ICON_PARTLY_CLOUDY, "temp": "12°", "pop": "10%"},
@@ -252,6 +257,7 @@ pages = [
         "wind_deg": 270,
         "cur_icon": ICON_RAINY,
         "cur_precip": 1.2,
+        "bat_pct": 15,
         "columns": [
             {"top": "Sat", "icon": ICON_RAINY, "temp": "11/6°", "pop": "70%", "precip": 4.2},
             {"top": "Sun", "icon": ICON_PARTLY_CLOUDY, "temp": "10/4°", "pop": "20%"},
@@ -272,4 +278,5 @@ if __name__ == "__main__":
             p["wind_deg"],
             p["cur_icon"],
             p["cur_precip"],
+            p.get("bat_pct", 75),
         )
