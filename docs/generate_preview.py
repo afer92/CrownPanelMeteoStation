@@ -75,7 +75,7 @@ def draw_wind_compass(draw, x, y, wind_deg):
 
 
 def draw_battery_gauge(draw, bat_pct):
-    """Dessine la jauge batterie LVGL (BOTTOM_MID, 28x12 + plot 3x6)."""
+    """Dessine la jauge batterie LVGL (BOTTOM_MID, 28x12 + plot 3x6 + '!')."""
     pct = max(0.0, min(100.0, float(bat_pct)))
 
     x0 = W // 2 - 14
@@ -96,6 +96,9 @@ def draw_battery_gauge(draw, bat_pct):
     cap_x0 = cx_cap - 1
     cap_y0 = H - 7 - 6
     draw.rectangle([cap_x0, cap_y0, cap_x0 + 2, cap_y0 + 5], fill=BLACK)
+
+    if pct <= 20.0:
+        draw.text((W // 2 + 24, H - 2), "!", font=font_small, fill=BLACK, anchor="mb")
 
 
 def render_screen(
