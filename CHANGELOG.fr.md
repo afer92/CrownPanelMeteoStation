@@ -43,9 +43,9 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ## [v1.2.8] - 2026-12-09
 
-## v1.2.8 — Suivi batterie (HA + e-Paper) / Battery monitoring (HA + e-Paper)
+---
 
-### Français
+## 🇫🇷 Français
 
 #### Nouveautés
 - **Capteurs batterie dans Home Assistant** : ajout de `Tension batterie` (diagnostic, `GPIO8` avec pont diviseur `×2`) et `Niveau de batterie` (`%`, `device_class: battery`).
