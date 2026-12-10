@@ -4,15 +4,17 @@
 
 Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont documentées dans ce fichier.
 
+## [Unreleased]
+
 ---
 
 ## [v1.2.9] - 2026-12-10
 
-#### Nouveautés
+### Nouveautés
 - **Réveil par bouton (`GPIO2`)** : maintien de l'appareil éveillé avec un délai d'inactivité de **25 s** (`sleep_after_idle`, réarmé à chaque appui) pour laisser le temps de changer de page.
 - **Cache météo en mémoire RTC** (`rtc_weather.h`, `RTC_DATA_ATTR`) : sauvegarde de la météo actuelle, des prévisions (`12h`, `4h`, `4j`) et de l'horodatage pour un affichage immédiat dès le réveil, sans usure flash.
 
-#### Corrections
+### Corrections
 - Restauration du cache RTC et appel à `update_ui` à `priority: -100` (après initialisation des widgets LVGL).
 - Visibilité de `lbl_bat_low` et `lbl_cur_precip` pilotée via `lvgl.widget.show` / `lvgl.widget.hide`.
 - Glyphes explicites (dont `•`) ajoutés à `font_small` pour les cumuls de précipitations.
@@ -20,30 +22,27 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 - Délai avant `deep_sleep.enter` porté à **6 s** pour laisser le rafraîchissement complet de l'e-Paper se terminer.
 - Conditions composées (`and:`) corrigées dans `fetch_weather`.
 
-#### Mise à jour
+### Mise à jour
 - Placer `rtc_weather.h` dans le même dossier que le YAML ESPHome (chargé via `esphome.includes`).
 
 ---
 
 ## [v1.2.8] - 2026-12-09
 
-## v1.2.8 — Suivi batterie (HA + e-Paper) / Battery monitoring (HA + e-Paper)
-
-#### Nouveautés
+### Nouveautés
 - **Capteurs batterie dans Home Assistant** : ajout de `Tension batterie` (diagnostic, `GPIO8` avec pont diviseur `×2`) et `Niveau de batterie` (`%`, `device_class: battery`).
 - **Jauge graphique sur l'écran** : icône de pile centrée en bas de `lvgl.top_layer`, partagée sur les vues **12h**, **4h** et **4j**.
 
-#### Améliorations
+### Améliorations
 - Mise à jour de la jauge dans `update_ui` même avant validation des données OpenWeatherMap (`weather_valid`).
 - Rafraîchissement forcé de la tension et du pourcentage au début de `fetch_weather` (cycle deep sleep 30 min et mode maintenance HA).
 - Substitution `bat_adc_pin` configurée sur `GPIO8` et vérifiée sur **CrowPanel 4.2" v1.2** (`4,2 V` ADC / multimètre).
 
-#### Notes de mise à jour
+### Notes de mise à jour
 - Conversion actuelle linéaire (`3,30 V` → `0 %`, `4,20 V` → `100 %`).
 - Branché en USB-C, la tension reflète la charge et peut afficher une batterie pleine.
 - Si l'entité apparaît indisponible pendant le deep sleep sur une installation existante, supprimer puis réajouter l'appareil dans Home Assistant.
 
----
 
 ## [v1.2.7] - 2026-12-06
 
