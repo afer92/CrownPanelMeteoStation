@@ -753,11 +753,11 @@ lvgl:
           y: -2
           text: ""
 
-      # Jauge batterie graphique (centrée en bas)
+      # Jauge batterie graphique + pourcentage (centrés en bas)
       - obj:
           id: bat_outline
           align: BOTTOM_MID
-          x: 0
+          x: -18
           y: -4
           width: 28
           height: 12
@@ -781,7 +781,7 @@ lvgl:
                 scrollbar_mode: "OFF"
       - obj:
           align: BOTTOM_MID
-          x: 16
+          x: -2
           y: -7
           width: 3
           height: 6
@@ -792,9 +792,18 @@ lvgl:
           scrollbar_mode: "OFF"
 
       - label:
+          id: lbl_bat_pct
+          align: BOTTOM_LEFT
+          x: 204
+          y: -2
+          text_font: font_small
+          text_color: 0x000000
+          text: "--%"
+
+      - label:
           id: lbl_bat_low
-          align: BOTTOM_MID
-          x: 24
+          align: BOTTOM_LEFT
+          x: 242
           y: -2
           text_font: font_small
           text_color: 0x000000
@@ -1256,6 +1265,16 @@ script:
             id(bat_low_active) = false;
           }
           lv_obj_set_width(id(bat_fill), fill_w);
+
+          char bat_buf[16];
+          if (!isnan(bat)) {
+            snprintf(bat_buf, sizeof(bat_buf), "%.0f%%", bat);
+            // Option alternative avec tension :
+            // snprintf(bat_buf, sizeof(bat_buf), "%.0f%% %.2fV", bat, id(battery_voltage).state);
+          } else {
+            snprintf(bat_buf, sizeof(bat_buf), "--%%");
+          }
+          lv_label_set_text(id(lbl_bat_pct), bat_buf);
 
           // Mise à jour Météo Actuelle (unique grâce au top_layer)
           std::string cur_ico = get_icon(id(cur_code), id(cur_is_night));
