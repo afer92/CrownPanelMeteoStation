@@ -8,8 +8,6 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ## [v1.2.9] - 2026-12-10
 
-### Français
-
 #### Nouveautés
 - **Réveil par bouton (`GPIO2`)** : maintien de l'appareil éveillé avec un délai d'inactivité de **25 s** (`sleep_after_idle`, réarmé à chaque appui) pour laisser le temps de changer de page.
 - **Cache météo en mémoire RTC** (`rtc_weather.h`, `RTC_DATA_ATTR`) : sauvegarde de la météo actuelle, des prévisions (`12h`, `4h`, `4j`) et de l'horodatage pour un affichage immédiat dès le réveil, sans usure flash.
@@ -27,30 +25,9 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---
 
-### English
-
-#### What's New
-- **Button wake (`GPIO2`)**: keeps the device awake with a **25s** inactivity timeout (`sleep_after_idle`, reset on button presses) so you have time to switch pages.
-- **RTC weather cache** (`rtc_weather.h`, `RTC_DATA_ATTR`): stores current conditions, forecasts (`12h`, `4h`, `4d`), and last update time for instant display on wake without flash wear.
-
-#### Fixes
-- Restore RTC cache and run `update_ui` at `priority: -100` (after LVGL widgets are created).
-- Drive `lbl_bat_low` and `lbl_cur_precip` visibility with `lvgl.widget.show` / `lvgl.widget.hide`.
-- Add explicit glyphs (including `•`) to `font_small` for precipitation totals.
-- Switch the OpenWeatherMap One Call 3.0 request to **HTTPS**.
-- Increase pre-sleep delay to **6s** so full e-Paper refreshes finish cleanly.
-- Fix compound `and:` conditions in `fetch_weather`.
-
-#### Upgrade Note
-- Place `rtc_weather.h` in the same folder as your ESPHome YAML (loaded via `esphome.includes`).
-
----
-
 ## [v1.2.8] - 2026-12-09
 
 ## v1.2.8 — Suivi batterie (HA + e-Paper) / Battery monitoring (HA + e-Paper)
-
-### Français
 
 #### Nouveautés
 - **Capteurs batterie dans Home Assistant** : ajout de `Tension batterie` (diagnostic, `GPIO8` avec pont diviseur `×2`) et `Niveau de batterie` (`%`, `device_class: battery`).
@@ -65,24 +42,6 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 - Conversion actuelle linéaire (`3,30 V` → `0 %`, `4,20 V` → `100 %`).
 - Branché en USB-C, la tension reflète la charge et peut afficher une batterie pleine.
 - Si l'entité apparaît indisponible pendant le deep sleep sur une installation existante, supprimer puis réajouter l'appareil dans Home Assistant.
-
----
-
-### English
-
-#### What's New
-- **Battery sensors in Home Assistant**: added `Tension batterie` (diagnostic, `GPIO8` with `×2` voltage divider) and `Niveau de batterie` (`%`, `device_class: battery`).
-- **On-screen battery gauge**: battery icon centered at the bottom of `lvgl.top_layer`, shared across the **12h**, **4h**, and **4d** views.
-
-#### Improvements
-- Updated the gauge in `update_ui` even before OpenWeatherMap data is valid (`weather_valid`).
-- Forced voltage and percentage refresh at the start of `fetch_weather` (30-min deep sleep cycle and HA maintenance mode).
-- Configured `bat_adc_pin` on `GPIO8` and verified on **CrowPanel 4.2" v1.2** (`4.2 V` ADC / multimeter).
-
-#### Upgrade Notes
-- Current percentage mapping is linear (`3.30 V` → `0%`, `4.20 V` → `100%`).
-- While plugged into USB-C, the measured voltage reflects charging and may report full.
-- If the entity shows as unavailable during deep sleep on an existing setup, remove and re-add the device in Home Assistant.
 
 ---
 
