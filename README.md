@@ -87,15 +87,32 @@ Le firmware est optimisé pour fonctionner sur batterie en **veille profonde (`D
 
 #### Mesure du niveau de batterie (`GPIO 8`)
 
-Le pourcentage s'appuie sur un pont diviseur `1/2` (`multiply: 2.0`) relié à `GPIO 8` (`bat_adc_pin`) via le connecteur latéral 10 points.
+Le pourcentage s'appuie sur un pont diviseur `1/2` (`multiply: 2.0`) relié à `GPIO 8` (`bat_adc_pin`) via le connecteur d'extension latéral `2×10`.
 
-| Schéma de câblage batterie | Brochage du connecteur 10 points |
+| Schéma de câblage batterie | Brochage du connecteur `2×10` |
 | :---: | :---: |
 | ![Schéma de câblage batterie](docs/schema_alim.jpg) | ![Connecteur 10 points](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg) |
 
-* **Fichiers haute résolution :** [Schéma d'alimentation](docs/schema_alim.jpg) • [Connecteur 10 points](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg)
-* **Calibration :** Ajuster le facteur `multiply` au multimètre sur une cellule LiPo chargée (~4,18 V) et veiller à ne jamais dépasser 3,3 V sur la broche `GPIO 8`.
+* **Fichiers haute résolution :** [Schéma d'alimentation](docs/schema_alim.jpg) • [Connecteur `2×10`](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg)
+* **Composants recommandés :**
+  * **2 résistances de `470 kΩ` (tolérance `1 %`)** : limite la fuite de courant permanente en veille à **~4,5 µA** (~3,2 mAh/mois).
+  * **1 condensateur céramique de `100 nF` (0,1 µF)** placé entre `GPIO 8` et `GND` : indispensable avec des résistances élevées pour stabiliser la lecture de l'ADC lors de l'échantillonnage.
+* **Sécurité & Calibration :** Ne jamais dépasser **3,3 V** sur `GPIO 8`. Ajuster le facteur `multiply` au multimètre sur une cellule LiPo chargée (~4,18 V) selon la formule : `multiply = 2.0 × (V_multimètre / V_ESPHome)`.
 
+##### Brochage du connecteur d'extension `2×10` (20 broches)
+
+| Rangée | Colonne gauche | Colonne droite | Remarques |
+| :---: | :--- | :--- | :--- |
+| **1** | `GPIO 3` *(Pin 1)* | **`GPIO 8`** *(Pin 20 — ADC batterie)* | `GPIO 3` est une broche de strapping ; `GPIO 8` est libre |
+| **2** | `GPIO 9` *(Pin 2)* | `GPIO 14` *(Pin 19)* | Broches libres |
+| **3** | `GPIO 15` *(Pin 3)* | `GPIO 16` *(Pin 18)* | Broches libres |
+| **4** | `GPIO 17` *(Pin 4)* | `GPIO 18` *(Pin 17)* | Broches libres |
+| **5** | `GPIO 19` *(Pin 5)* | `GPIO 20` *(Pin 16)* | Bus USB OTG (`D-` / `D+`) |
+| **6** | `GPIO 21` *(Pin 6)* | `GPIO 38` *(Pin 15)* | Broches libres |
+| **7** | `GND` *(Pin 7)* | `3V3` *(Pin 14)* | Masse & Alimentation 3,3 V |
+| **8** | `GND` *(Pin 8)* | `3V3` *(Pin 13)* | Masse & Alimentation 3,3 V |
+| **9** | `GND` *(Pin 9)* | `3V3` *(Pin 12)* | Masse & Alimentation 3,3 V |
+| **10** | `GND` *(Pin 10)* | `3V3` *(Pin 11)* | Masse & Alimentation 3,3 V |
 ### 5. ⚙️ Installation Manuelle (Compilation ESPHome)
 
 #### Prérequis
@@ -205,14 +222,32 @@ The firmware is optimized for battery operation using **Deep Sleep**, while also
 
 #### Battery level wiring (`GPIO 8`)
 
-Battery percentage uses a `1/2` voltage divider (`multiply: 2.0`) wired to `GPIO 8` (`bat_adc_pin`) via the 10-pin side header.
+Battery percentage uses a `1/2` voltage divider (`multiply: 2.0`) wired to `GPIO 8` (`bat_adc_pin`) via the `2×10` side expansion header.
 
-| Battery wiring diagram | 10-pin connector pinout |
+| Battery wiring diagram | `2×10` connector pinout |
 | :---: | :---: |
 | ![Battery wiring diagram](docs/schema_alim.jpg) | ![10-pin connector](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg) |
 
-* **Full-resolution files:** [Power & divider diagram](docs/schema_alim.jpg) • [10-pin connector](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg)
-* **Calibration:** Adjust the `multiply` filter with a multimeter on a fully charged LiPo (~4.18 V) and keep the `GPIO 8` ADC input strictly below 3.3 V.
+* **Full-resolution files:** [Power & divider diagram](docs/schema_alim.jpg) • [`2×10` connector](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg)
+* **Recommended components:**
+  * **2× `470 kΩ` resistors (`1%` tolerance)**: limits permanent standby leakage current to **~4.5 µA** (~3.2 mAh/month).
+  * **1× `100 nF` (0.1 µF) ceramic capacitor** between `GPIO 8` and `GND`: required with high-value resistors to stabilize the ADC input during sampling.
+* **Safety & Calibration:** Keep the `GPIO 8` input strictly below **3.3 V**. Calibrate the `multiply` filter with a multimeter on a charged LiPo (~4.18 V): `multiply = 2.0 × (V_multimeter / V_ESPHome)`.
+
+##### `2×10` Expansion Header Pinout (20 pins)
+
+| Row | Left Column | Right Column | Notes |
+| :---: | :--- | :--- | :--- |
+| **1** | `GPIO 3` *(Pin 1)* | **`GPIO 8`** *(Pin 20 — Battery ADC)* | `GPIO 3` is a strapping pin; `GPIO 8` is safe |
+| **2** | `GPIO 9` *(Pin 2)* | `GPIO 14` *(Pin 19)* | Free GPIOs |
+| **3** | `GPIO 15` *(Pin 3)* | `GPIO 16` *(Pin 18)* | Free GPIOs |
+| **4** | `GPIO 17` *(Pin 4)* | `GPIO 18` *(Pin 17)* | Free GPIOs |
+| **5** | `GPIO 19` *(Pin 5)* | `GPIO 20` *(Pin 16)* | Native USB OTG (`D-` / `D+`) |
+| **6** | `GPIO 21` *(Pin 6)* | `GPIO 38` *(Pin 15)* | Free GPIOs |
+| **7** | `GND` *(Pin 7)* | `3V3` *(Pin 14)* | Ground & 3.3 V rail |
+| **8** | `GND` *(Pin 8)* | `3V3` *(Pin 13)* | Ground & 3.3 V rail |
+| **9** | `GND` *(Pin 9)* | `3V3` *(Pin 12)* | Ground & 3.3 V rail |
+| **10** | `GND` *(Pin 10)* | `3V3` *(Pin 11)* | Ground & 3.3 V rail |
 
 ### 5. ⚙️ Manual Setup (ESPHome Compile)
 
