@@ -75,10 +75,11 @@ def draw_wind_compass(draw, x, y, wind_deg):
 
 
 def draw_battery_gauge(draw, bat_pct):
-    """Dessine la jauge batterie LVGL (BOTTOM_MID, 28x12 + plot 3x6 + '!')."""
+    """Dessine la jauge batterie LVGL (BOTTOM_MID x=-18, 28x12 + plot 3x6 + '%' + '!')."""
     pct = max(0.0, min(100.0, float(bat_pct)))
 
-    x0 = W // 2 - 14
+    # Cadre 28x12 (BOTTOM_MID, x: -18, y: -4 -> x0 = 200 - 18 - 14 = 168)
+    x0 = W // 2 - 18 - 14
     y0 = H - 4 - 12
     x1 = x0 + 27
     y1 = y0 + 11
@@ -92,13 +93,18 @@ def draw_battery_gauge(draw, bat_pct):
         fy0 = y0 + 4
         draw.rectangle([fx0, fy0, fx0 + fill_w - 1, fy0 + 3], fill=BLACK)
 
-    cx_cap = W // 2 + 16
+    # Plot positif 3x6 (BOTTOM_MID, x: -2, y: -7 -> cx = 198)
+    cx_cap = W // 2 - 2
     cap_x0 = cx_cap - 1
     cap_y0 = H - 7 - 6
     draw.rectangle([cap_x0, cap_y0, cap_x0 + 2, cap_y0 + 5], fill=BLACK)
 
+    # Pourcentage (BOTTOM_LEFT, x: 204, y: -2)
+    draw.text((204, H - 2), f"{round(pct)}%", font=font_small, fill=BLACK, anchor="lb")
+
+    # Alerte batterie faible (BOTTOM_LEFT, x: 242, y: -2)
     if pct <= 20.0:
-        draw.text((W // 2 + 24, H - 2), "!", font=font_small, fill=BLACK, anchor="mb")
+        draw.text((242, H - 2), "!", font=font_small, fill=BLACK, anchor="lb")
 
 
 def render_screen(
