@@ -6,17 +6,62 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ---
 
-## [Unreleased]
+## [v1.2.10] - 2026-12-10
+
+## v1.2.10
+
+### Français
+
+#### Améliorations
+- **Mesure ADC batterie lissée (`samples: 10`)** : ajout de 10 échantillons consécutifs sur `battery_voltage` (`GPIO 8`) pour stabiliser instantanément la lecture dès le réveil sans rallonger le temps d'activité.
+- **Documentation matérielle batterie** : ajout du schéma de câblage (`docs/schema_alim.jpg`), du brochage complet du connecteur d'extension `2×10` (20 broches) et des composants recommandés (2× `470 kΩ` `1 %` + condensateur `100 nF`) dans le `README.md`.
+
+#### Corrections
+- **Compilation CI** : ajout de `rtc_weather.h` à la racine du dépôt pour résoudre l'échec `esphome.includes` introduit dans `v1.2.9`.
+- **Réarmement de la veille (`sleep_after_idle`)** : appel ajouté sur `btn_back` et `btn_confirm` (en plus de `btn_menu`) pour éviter la mise en veille pendant la navigation ou un rafraîchissement manuel.
+
+---
+
+### English
+
+#### Improvements
+- **Smoothed battery ADC reading (`samples: 10`)**: added 10-sample burst averaging to `battery_voltage` (`GPIO 8`) for stable readings right on wake without increasing active time.
+- **Battery hardware documentation**: added the wiring diagram (`docs/schema_alim.jpg`), full `2×10` (20-pin) expansion header pinout, and recommended parts (2× `470 kΩ` `1%` resistors + `100 nF` decoupling capacitor) to `README.md`.
+
+#### Fixes
+- **CI build**: added `rtc_weather.h` at the repository root to fix the `esphome.includes` build failure introduced in `v1.2.9`.
+- **Idle sleep reset (`sleep_after_idle`)**: also reset the timer on `btn_back` and `btn_confirm` (in addition to `btn_menu`) so navigation or manual refreshes don't get interrupted.
 
 ---
 
 ## [v1.2.9] - 2026-12-10
 
-### What's New
+### Français
+
+#### Nouveautés
+- **Réveil par bouton (`GPIO2`)** : maintien de l'appareil éveillé avec un délai d'inactivité de **25 s** (`sleep_after_idle`, réarmé à chaque appui) pour laisser le temps de changer de page.
+- **Cache météo en mémoire RTC** (`rtc_weather.h`, `RTC_DATA_ATTR`) : sauvegarde de la météo actuelle, des prévisions (`12h`, `4h`, `4j`) et de l'horodatage pour un affichage immédiat dès le réveil, sans usure flash.
+
+#### Corrections
+- Restauration du cache RTC et appel à `update_ui` à `priority: -100` (après initialisation des widgets LVGL).
+- Visibilité de `lbl_bat_low` et `lbl_cur_precip` pilotée via `lvgl.widget.show` / `lvgl.widget.hide`.
+- Glyphes explicites (dont `•`) ajoutés à `font_small` pour les cumuls de précipitations.
+- Passage de la requête OpenWeatherMap One Call 3.0 en **HTTPS**.
+- Délai avant `deep_sleep.enter` porté à **6 s** pour laisser le rafraîchissement complet de l'e-Paper se terminer.
+- Conditions composées (`and:`) corrigées dans `fetch_weather`.
+
+#### Mise à jour
+- Placer `rtc_weather.h` dans le même dossier que le YAML ESPHome (chargé via `esphome.includes`).
+
+---
+
+### English
+
+#### What's New
 - **Button wake (`GPIO2`)**: keeps the device awake with a **25s** inactivity timeout (`sleep_after_idle`, reset on button presses) so you have time to switch pages.
 - **RTC weather cache** (`rtc_weather.h`, `RTC_DATA_ATTR`): stores current conditions, forecasts (`12h`, `4h`, `4d`), and last update time for instant display on wake without flash wear.
 
-### Fixes
+#### Fixes
 - Restore RTC cache and run `update_ui` at `priority: -100` (after LVGL widgets are created).
 - Drive `lbl_bat_low` and `lbl_cur_precip` visibility with `lvgl.widget.show` / `lvgl.widget.hide`.
 - Add explicit glyphs (including `•`) to `font_small` for precipitation totals.
@@ -24,23 +69,45 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 - Increase pre-sleep delay to **6s** so full e-Paper refreshes finish cleanly.
 - Fix compound `and:` conditions in `fetch_weather`.
 
-### Upgrade Note
+#### Upgrade Note
 - Place `rtc_weather.h` in the same folder as your ESPHome YAML (loaded via `esphome.includes`).
 
 ---
 
 ## [v1.2.8] - 2026-12-09
 
-### What's New
+## v1.2.8 — Suivi batterie (HA + e-Paper) / Battery monitoring (HA + e-Paper)
+
+### Français
+
+#### Nouveautés
+- **Capteurs batterie dans Home Assistant** : ajout de `Tension batterie` (diagnostic, `GPIO8` avec pont diviseur `×2`) et `Niveau de batterie` (`%`, `device_class: battery`).
+- **Jauge graphique sur l'écran** : icône de pile centrée en bas de `lvgl.top_layer`, partagée sur les vues **12h**, **4h** et **4j**.
+
+#### Améliorations
+- Mise à jour de la jauge dans `update_ui` même avant validation des données OpenWeatherMap (`weather_valid`).
+- Rafraîchissement forcé de la tension et du pourcentage au début de `fetch_weather` (cycle deep sleep 30 min et mode maintenance HA).
+- Substitution `bat_adc_pin` configurée sur `GPIO8` et vérifiée sur **CrowPanel 4.2" v1.2** (`4,2 V` ADC / multimètre).
+
+#### Notes de mise à jour
+- Conversion actuelle linéaire (`3,30 V` → `0 %`, `4,20 V` → `100 %`).
+- Branché en USB-C, la tension reflète la charge et peut afficher une batterie pleine.
+- Si l'entité apparaît indisponible pendant le deep sleep sur une installation existante, supprimer puis réajouter l'appareil dans Home Assistant.
+
+---
+
+### English
+
+#### What's New
 - **Battery sensors in Home Assistant**: added `Tension batterie` (diagnostic, `GPIO8` with `×2` voltage divider) and `Niveau de batterie` (`%`, `device_class: battery`).
 - **On-screen battery gauge**: battery icon centered at the bottom of `lvgl.top_layer`, shared across the **12h**, **4h**, and **4d** views.
 
-### Improvements
+#### Improvements
 - Updated the gauge in `update_ui` even before OpenWeatherMap data is valid (`weather_valid`).
 - Forced voltage and percentage refresh at the start of `fetch_weather` (30-min deep sleep cycle and HA maintenance mode).
 - Configured `bat_adc_pin` on `GPIO8` and verified on **CrowPanel 4.2" v1.2** (`4.2 V` ADC / multimeter).
 
-### Upgrade Notes
+#### Upgrade Notes
 - Current percentage mapping is linear (`3.30 V` → `0%`, `4.20 V` → `100%`).
 - While plugged into USB-C, the measured voltage reflects charging and may report full.
 - If the entity shows as unavailable during deep sleep on an existing setup, remove and re-add the device in Home Assistant.
@@ -201,7 +268,8 @@ This release introduces **Deep Sleep** support to enable standalone battery-powe
 
 ---
 
-[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.9...HEAD
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.10...HEAD
+[v1.2.10]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.9...v1.2.10
 [v1.2.9]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.8...v1.2.9
 [v1.2.8]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.7...v1.2.8
 [v1.2.7]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.6...v1.2.7
