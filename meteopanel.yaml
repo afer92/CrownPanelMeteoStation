@@ -21,6 +21,14 @@ esphome:
       then:
         - switch.turn_on: epd_power
         - delay: 500ms
+        - lambda: |-
+            auto cause = esp_sleep_get_wakeup_cause();
+            id(woke_by_button) = (cause == ESP_SLEEP_WAKEUP_EXT0 || cause == ESP_SLEEP_WAKEUP_EXT1);
+        - if:
+            condition:
+              lambda: 'return id(woke_by_button);'
+            then:
+              - script.execute: sleep_after_idle
   on_shutdown:
     then:
       - switch.turn_off: epd_power
@@ -177,6 +185,9 @@ globals:
   - id: bat_low_active
     type: bool
     initial_value: "false"
+  - id: woke_by_button
+    type: bool
+    initial_value: "false"
 
 switch:
   - platform: gpio
@@ -272,6 +283,7 @@ binary_sensor:
     on_press:
       then:
         - lvgl.page.next:
+        - script.execute: sleep_after_idle
     on_click:
       min_length: 1000ms
       max_length: 5000ms
@@ -1081,9 +1093,11 @@ script:
                         }
                     - script.execute: update_ui
                     - delay: 6s  # Laisse le temps à l'e-Paper de terminer son rafraîchissement complet
+                    # - delay: 10s  # Laisse le temps de cchanger de page
                     - if:
                         condition:
-                          binary_sensor.is_off: prevent_deep_sleep
+                          - binary_sensor.is_off: prevent_deep_sleep
+                          - lambda: 'return !id(woke_by_button);'
                         then:
                           - deep_sleep.enter:
                               id: deep_sleep_control
@@ -1096,7 +1110,8 @@ script:
             - logger.log: "WiFi non connecte, mise en veille..."
             - if:
                 condition:
-                  binary_sensor.is_off: prevent_deep_sleep
+                  - binary_sensor.is_off: prevent_deep_sleep
+                  - lambda: 'return !id(woke_by_button);'
                 then:
                   - deep_sleep.enter:
                       id: deep_sleep_control
@@ -1292,3 +1307,18 @@ script:
             - lvgl.widget.show: lbl_cur_precip
           else:
             - lvgl.widget.hide: lbl_cur_precip
+
+  - id: sleep_after_idle
+    mode: restart   # Chaque appel remet le compteur à zéro
+    then:
+      - delay: 25s
+      - if:
+          condition:
+            binary_sensor.is_off: prevent_deep_sleep
+          then:
+            - deep_sleep.enter:
+                id: deep_sleep_control
+                sleep_duration: !lambda |-
+                  uint64_t mins = (uint64_t)id(cfg_sleep_duration).state;
+                  if (mins < 1) mins = 30;
+                  return mins * 60ULL * 1000ULL;
