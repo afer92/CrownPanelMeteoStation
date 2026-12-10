@@ -94,6 +94,14 @@ Le pourcentage s'appuie sur un pont diviseur `1/2` (`multiply: 2.0`) relié à `
 | ![Schéma de câblage batterie](docs/schema_alim.jpg) | ![Connecteur 10 points](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg) |
 
 * **Fichiers haute résolution :** [Schéma d'alimentation](docs/schema_alim.jpg) • [Connecteur `2×10`](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg)
+* **Choix des résistances du pont diviseur `1/2` (à 4,2 V) :**
+
+| Résistances (`R1` / `R2`) | Fuite permanente en veille | Perte mensuelle | Condensateur (`GPIO 8` – `GND`) | Recommandation |
+| :--- | :---: | :---: | :---: | :--- |
+| `100 kΩ` + `100 kΩ` (`1 %`) | `~21 µA` | `~15 mAh` | Optionnel (`100 nF` conseillé) | Simple mais consommation permanente évitable |
+| **`470 kΩ` + `470 kΩ` (`1 %`)** | **`~4,5 µA`** | **`~3,2 mAh`** | **`100 nF` (`0,1 µF`) requis** | **Choix idéal** : excellent équilibre autonomie / précision |
+| `1 MΩ` + `1 MΩ` (`1 %`) | `~2,1 µA` | `~1,5 mAh` | `100 nF` (`0,1 µF`) obligatoire | Fuite minimale, mais plus sensible à l'humidité du PCB |
+
 * **Composants recommandés :**
   * **2 résistances de `470 kΩ` (tolérance `1 %`)** : limite la fuite de courant permanente en veille à **~4,5 µA** (~3,2 mAh/mois).
   * **1 condensateur céramique de `100 nF` (0,1 µF)** placé entre `GPIO 8` et `GND` : indispensable avec des résistances élevées pour stabiliser la lecture de l'ADC lors de l'échantillonnage.
@@ -229,6 +237,14 @@ Battery percentage uses a `1/2` voltage divider (`multiply: 2.0`) wired to `GPIO
 | ![Battery wiring diagram](docs/schema_alim.jpg) | ![10-pin connector](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg) |
 
 * **Full-resolution files:** [Power & divider diagram](docs/schema_alim.jpg) • [`2×10` connector](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg)
+* **`1/2` Voltage divider resistor options (at 4.2 V):**
+
+| Resistors (`R1` / `R2`) | Standby leakage current | Monthly drain | Capacitor (`GPIO 8` – `GND`) | Recommendation |
+| :--- | :---: | :---: | :---: | :--- |
+| `100 kΩ` + `100 kΩ` (`1%`) | `~21 µA` | `~15 mAh` | Optional (`100 nF` recommended) | Easy to wire, but avoidable continuous drain |
+| **`470 kΩ` + `470 kΩ` (`1%`)** | **`~4.5 µA`** | **`~3.2 mAh`** | **`100 nF` (`0.1 µF`) required** | **Best choice**: optimal balance of battery life & accuracy |
+| `1 MΩ` + `1 MΩ` (`1%`) | `~2.1 µA` | `~1.5 mAh` | `100 nF` (`0.1 µF`) mandatory | Lowest drain, but more sensitive to PCB humidity |
+
 * **Recommended components:**
   * **2× `470 kΩ` resistors (`1%` tolerance)**: limits permanent standby leakage current to **~4.5 µA** (~3.2 mAh/month).
   * **1× `100 nF` (0.1 µF) ceramic capacitor** between `GPIO 8` and `GND`: required with high-value resistors to stabilize the ADC input during sampling.
