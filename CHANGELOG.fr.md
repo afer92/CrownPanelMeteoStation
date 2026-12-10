@@ -6,6 +6,10 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---
 
+## [Unreleased]
+
+---
+
 ## [v1.2.10] - 2026-12-10
 
 ### Améliorations
@@ -20,13 +24,11 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ## [v1.2.9] - 2026-12-10
 
-### Français
-
-#### Nouveautés
+### Nouveautés
 - **Réveil par bouton (`GPIO2`)** : maintien de l'appareil éveillé avec un délai d'inactivité de **25 s** (`sleep_after_idle`, réarmé à chaque appui) pour laisser le temps de changer de page.
 - **Cache météo en mémoire RTC** (`rtc_weather.h`, `RTC_DATA_ATTR`) : sauvegarde de la météo actuelle, des prévisions (`12h`, `4h`, `4j`) et de l'horodatage pour un affichage immédiat dès le réveil, sans usure flash.
 
-#### Corrections
+### Corrections
 - Restauration du cache RTC et appel à `update_ui` à `priority: -100` (après initialisation des widgets LVGL).
 - Visibilité de `lbl_bat_low` et `lbl_cur_precip` pilotée via `lvgl.widget.show` / `lvgl.widget.hide`.
 - Glyphes explicites (dont `•`) ajoutés à `font_small` pour les cumuls de précipitations.
@@ -34,27 +36,8 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 - Délai avant `deep_sleep.enter` porté à **6 s** pour laisser le rafraîchissement complet de l'e-Paper se terminer.
 - Conditions composées (`and:`) corrigées dans `fetch_weather`.
 
-#### Mise à jour
+### Mise à jour
 - Placer `rtc_weather.h` dans le même dossier que le YAML ESPHome (chargé via `esphome.includes`).
-
----
-
-### English
-
-#### What's New
-- **Button wake (`GPIO2`)**: keeps the device awake with a **25s** inactivity timeout (`sleep_after_idle`, reset on button presses) so you have time to switch pages.
-- **RTC weather cache** (`rtc_weather.h`, `RTC_DATA_ATTR`): stores current conditions, forecasts (`12h`, `4h`, `4d`), and last update time for instant display on wake without flash wear.
-
-#### Fixes
-- Restore RTC cache and run `update_ui` at `priority: -100` (after LVGL widgets are created).
-- Drive `lbl_bat_low` and `lbl_cur_precip` visibility with `lvgl.widget.show` / `lvgl.widget.hide`.
-- Add explicit glyphs (including `•`) to `font_small` for precipitation totals.
-- Switch the OpenWeatherMap One Call 3.0 request to **HTTPS**.
-- Increase pre-sleep delay to **6s** so full e-Paper refreshes finish cleanly.
-- Fix compound `and:` conditions in `fetch_weather`.
-
-#### Upgrade Note
-- Place `rtc_weather.h` in the same folder as your ESPHome YAML (loaded via `esphome.includes`).
 
 ---
 
