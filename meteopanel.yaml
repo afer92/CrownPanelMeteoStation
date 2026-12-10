@@ -174,6 +174,9 @@ globals:
   - id: cur_precip
     type: float
     initial_value: "0"
+  - id: bat_low_active
+    type: bool
+    initial_value: "false"
 
 switch:
   - platform: gpio
@@ -432,6 +435,7 @@ font:
     id: font_small
     size: 13
     bpp: 1
+    glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-:°/()%+• "
   - file: "gfonts://Roboto@700"
     id: font_temp_big
     size: 74
@@ -973,7 +977,7 @@ script:
             - logger.log: "WiFi & Heure OK -> Demarrage requete OWM..."
             - http_request.get:
                 url: !lambda |-
-                  return "http://${owm_host}${owm_path}?lat=" + id(cfg_owm_lat).state +
+                  return "https://${owm_host}${owm_path}?lat=" + id(cfg_owm_lat).state +
                          "&lon=" + id(cfg_owm_lon).state +
                          "&appid=" + id(cfg_owm_api_key).state +
                          "&units=metric&exclude=minutely,alerts";
@@ -1076,7 +1080,7 @@ script:
                           });
                         }
                     - script.execute: update_ui
-                    - delay: 4s  # Laisse le temps à l'e-Paper de terminer son rafraîchissement complet
+                    - delay: 6s  # Laisse le temps à l'e-Paper de terminer son rafraîchissement complet
                     - if:
                         condition:
                           binary_sensor.is_off: prevent_deep_sleep
@@ -1136,7 +1140,6 @@ script:
           lv_label_set_text(id(lbl_footer_d), is_en ? "View 4d (D+1..D+4)" : "Vue 4j (J+1..J+4)");
 
           // Jauge batterie (indépendante de weather_valid)
-          static bool bat_low_active = false;
           float bat = id(battery_level).state;
           int fill_w = 0;
           if (!isnan(bat)) {
@@ -1146,15 +1149,14 @@ script:
             if (bat > 0.0f && fill_w < 1) fill_w = 1;
 
             if (bat <= 20.0f) {
-              bat_low_active = true;
+              id(bat_low_active) = true;
             } else if (bat >= 25.0f) {
-              bat_low_active = false;
+              id(bat_low_active) = false;
             }
           } else {
-            bat_low_active = false;
+            id(bat_low_active) = false;
           }
           lv_obj_set_width(id(bat_fill), fill_w);
-          lv_obj_set_hidden(id(lbl_bat_low), !bat_low_active);
 
           // Mise à jour Météo Actuelle (unique grâce au top_layer)
           std::string cur_ico = get_icon(id(cur_code), id(cur_is_night));
@@ -1198,9 +1200,6 @@ script:
           if (id(cur_precip) > 0.05f) {
             snprintf(buf, sizeof(buf), "%.1f mm/h", id(cur_precip));
             lv_label_set_text(id(lbl_cur_precip), buf);
-            lv_obj_clear_flag(id(lbl_cur_precip), LV_OBJ_FLAG_HIDDEN);
-          } else {
-            lv_obj_add_flag(id(lbl_cur_precip), LV_OBJ_FLAG_HIDDEN);
           }
 
           if (id(last_update_hour) >= 0) {
@@ -1279,3 +1278,17 @@ script:
             }
             lv_label_set_text(fcd_p[i], buf);
           }
+      - if:
+          condition:
+            lambda: 'return id(bat_low_active);'
+          then:
+            - lvgl.widget.show: lbl_bat_low
+          else:
+            - lvgl.widget.hide: lbl_bat_low
+      - if:
+          condition:
+            lambda: 'return id(weather_valid) && id(cur_precip) > 0.05f;'
+          then:
+            - lvgl.widget.show: lbl_cur_precip
+          else:
+            - lvgl.widget.hide: lbl_cur_precip
