@@ -6,6 +6,10 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---
 
+## [Unreleased]
+
+---
+
 ## [v1.2.10] - 2026-12-10
 
 ## v1.2.10
