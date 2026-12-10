@@ -63,6 +63,10 @@ def build_changelog(releases, lang: str) -> str:
             "",
             "---",
             "",
+            "## [Unreleased]",
+            "",
+            "---",
+            "",
         ]
     else:
         lines = [
@@ -74,7 +78,12 @@ def build_changelog(releases, lang: str) -> str:
             "",
             "---",
             "",
+            "## [Unreleased]",
+            "",
+            "---",
+            "",
         ]
+
 
     for rel in releases:
         tag = rel["tag_name"]
