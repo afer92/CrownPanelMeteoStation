@@ -16,6 +16,8 @@ substitutions:
 esphome:
   name: crowpanel_epaper
   friendly_name: "CrowPanel E-Paper"
+  includes:
+    - rtc_weather.h
   on_boot:
     - priority: 800
       then:
@@ -29,10 +31,51 @@ esphome:
               lambda: 'return id(woke_by_button);'
             then:
               - script.execute: sleep_after_idle
+    - priority: -100
+      then:
+        - lambda: |-
+            if (rtc_weather.valid) {
+              id(cur_temp) = rtc_weather.cur_temp;
+              id(cur_feels_like) = rtc_weather.cur_feels_like;
+              id(cur_code) = rtc_weather.cur_code;
+              id(cur_humidity) = rtc_weather.cur_humidity;
+              id(cur_wind) = rtc_weather.cur_wind;
+              id(cur_wind_deg) = rtc_weather.cur_wind_deg;
+              id(cur_pressure) = rtc_weather.cur_pressure;
+              id(cur_precip) = rtc_weather.cur_precip;
+              id(cur_is_night) = rtc_weather.cur_is_night;
+              id(last_update_hour) = rtc_weather.last_hour;
+              id(last_update_min) = rtc_weather.last_min;
+              for (int i = 0; i < 4; i++) {
+                id(fc12_temps)[i] = rtc_weather.fc12_temps[i];
+                id(fc12_codes)[i] = rtc_weather.fc12_codes[i];
+                id(fc12_pops)[i] = rtc_weather.fc12_pops[i];
+                id(fc12_hours)[i] = rtc_weather.fc12_hours[i];
+                id(fc12_precips)[i] = rtc_weather.fc12_precips[i];
+                id(fc4_temps)[i] = rtc_weather.fc4_temps[i];
+                id(fc4_codes)[i] = rtc_weather.fc4_codes[i];
+                id(fc4_pops)[i] = rtc_weather.fc4_pops[i];
+                id(fc4_hours)[i] = rtc_weather.fc4_hours[i];
+                id(fc4_precips)[i] = rtc_weather.fc4_precips[i];
+                id(fcd_tmin)[i] = rtc_weather.fcd_tmin[i];
+                id(fcd_tmax)[i] = rtc_weather.fcd_tmax[i];
+                id(fcd_codes)[i] = rtc_weather.fcd_codes[i];
+                id(fcd_pops)[i] = rtc_weather.fcd_pops[i];
+                id(fcd_wdays)[i] = rtc_weather.fcd_wdays[i];
+                id(fcd_precips)[i] = rtc_weather.fcd_precips[i];
+              }
+              id(weather_valid) = true;
+            }
+        - if:
+            condition:
+              lambda: 'return id(weather_valid);'
+            then:
+              - script.execute: update_ui
   on_shutdown:
     then:
       - switch.turn_off: epd_power
       - wifi.disable:
+
 
 external_components:
   - source: github://ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2@main
@@ -301,6 +344,7 @@ binary_sensor:
     on_press:
       then:
         - lvgl.page.previous:
+        - script.execute: sleep_after_idle
     on_click:
       min_length: 1000ms
       max_length: 5000ms
@@ -317,6 +361,7 @@ binary_sensor:
     on_press:
       then:
         - logger.log: "Manual weather refresh"
+        - script.execute: sleep_after_idle
         - script.execute: fetch_weather
 
   - platform: homeassistant
@@ -1087,17 +1132,54 @@ script:
                               id(last_update_hour) = cur_tm->tm_hour;
                               id(last_update_min) = cur_tm->tm_min;
                             }
+
+                            rtc_weather.cur_temp = id(cur_temp);
+                            rtc_weather.cur_feels_like = id(cur_feels_like);
+                            rtc_weather.cur_code = id(cur_code);
+                            rtc_weather.cur_humidity = id(cur_humidity);
+                            rtc_weather.cur_wind = id(cur_wind);
+                            rtc_weather.cur_wind_deg = id(cur_wind_deg);
+                            rtc_weather.cur_pressure = id(cur_pressure);
+                            rtc_weather.cur_precip = id(cur_precip);
+                            rtc_weather.cur_is_night = id(cur_is_night);
+                            rtc_weather.last_hour = id(last_update_hour);
+                            rtc_weather.last_min = id(last_update_min);
+                            for (int i = 0; i < 4; i++) {
+                              rtc_weather.fc12_temps[i] = id(fc12_temps)[i];
+                              rtc_weather.fc12_codes[i] = id(fc12_codes)[i];
+                              rtc_weather.fc12_pops[i] = id(fc12_pops)[i];
+                              rtc_weather.fc12_hours[i] = id(fc12_hours)[i];
+                              rtc_weather.fc12_precips[i] = id(fc12_precips)[i];
+                              rtc_weather.fc4_temps[i] = id(fc4_temps)[i];
+                              rtc_weather.fc4_codes[i] = id(fc4_codes)[i];
+                              rtc_weather.fc4_pops[i] = id(fc4_pops)[i];
+                              rtc_weather.fc4_hours[i] = id(fc4_hours)[i];
+                              rtc_weather.fc4_precips[i] = id(fc4_precips)[i];
+                              rtc_weather.fcd_tmin[i] = id(fcd_tmin)[i];
+                              rtc_weather.fcd_tmax[i] = id(fcd_tmax)[i];
+                              rtc_weather.fcd_codes[i] = id(fcd_codes)[i];
+                              rtc_weather.fcd_pops[i] = id(fcd_pops)[i];
+                              rtc_weather.fcd_wdays[i] = id(fcd_wdays)[i];
+                              rtc_weather.fcd_precips[i] = id(fcd_precips)[i];
+                            }
+                            rtc_weather.valid = true;
+
                             ESP_LOGI("owm", "OneCall 3.0 OK: %.1fC code=%d", id(cur_temp), id(cur_code));
                             return true;
                           });
                         }
                     - script.execute: update_ui
-                    - delay: 6s  # Laisse le temps à l'e-Paper de terminer son rafraîchissement complet
-                    # - delay: 10s  # Laisse le temps de cchanger de page
                     - if:
                         condition:
-                          - binary_sensor.is_off: prevent_deep_sleep
-                          - lambda: 'return !id(woke_by_button);'
+                          lambda: 'return id(woke_by_button);'
+                        then:
+                          - script.execute: sleep_after_idle
+                    - delay: 6s
+                    - if:
+                        condition:
+                          and:
+                            - binary_sensor.is_off: prevent_deep_sleep
+                            - lambda: 'return !id(woke_by_button);'
                         then:
                           - deep_sleep.enter:
                               id: deep_sleep_control
@@ -1110,8 +1192,9 @@ script:
             - logger.log: "WiFi non connecte, mise en veille..."
             - if:
                 condition:
-                  - binary_sensor.is_off: prevent_deep_sleep
-                  - lambda: 'return !id(woke_by_button);'
+                  and:
+                    - binary_sensor.is_off: prevent_deep_sleep
+                    - lambda: 'return !id(woke_by_button);'
                 then:
                   - deep_sleep.enter:
                       id: deep_sleep_control
