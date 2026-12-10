@@ -60,6 +60,7 @@ Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4
 | | Encodeur Pin B | `GPIO 4` | Navigation rotative |
 | | Bouton Confirm | `GPIO 5` | **Appui court** : Actualisation météo immédiate |
 | | Encodeur Pin A | `GPIO 6` | Navigation rotative |
+| **Batterie (ADC)** | Tension batterie (`bat_adc_pin`) | `GPIO 8` | Mesure via pont diviseur `1/2` (`multiply: 2.0`) |
 
 ### 4. 🚀 Installation Rapide en un Clic (Web Flasher)
 Flashez le firmware directement depuis votre navigateur (**Chrome** ou **Edge**) sans aucune compilation requise :
@@ -83,6 +84,17 @@ Le firmware est optimisé pour fonctionner sur batterie en **veille profonde (`D
   1. Dans **Home Assistant**, allez dans *Paramètres > Appareils et services > Entrées > + Créer une entrée > Interrupteur*.
   2. Nommez-le **`ota_mod_crow`** (identifiant : `input_boolean.ota_mod_crow`).
   3. Activez cet interrupteur sur **ON** avant de réveiller l'appareil (via le bouton **Menu**) : la station restera connectée indéfiniment et actualisera automatiquement la météo selon la *Durée de veille* configurée. Repassez-le sur **OFF** pour qu'elle se rendorme immédiatement.
+
+#### Mesure du niveau de batterie (`GPIO 8`)
+
+Le pourcentage s'appuie sur un pont diviseur `1/2` (`multiply: 2.0`) relié à `GPIO 8` (`bat_adc_pin`) via le connecteur latéral 10 points.
+
+| Schéma de câblage batterie | Brochage du connecteur 10 points |
+| :---: | :---: |
+| ![Schéma de câblage batterie](docs/schema_alim.jpg) | ![Connecteur 10 points](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg) |
+
+* **Fichiers haute résolution :** [Schéma d'alimentation](docs/schema_alim.jpg) • [Connecteur 10 points](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg)
+* **Calibration :** Ajuster le facteur `multiply` au multimètre sur une cellule LiPo chargée (~4,18 V) et veiller à ne jamais dépasser 3,3 V sur la broche `GPIO 8`.
 
 ### 5. ⚙️ Installation Manuelle (Compilation ESPHome)
 
@@ -166,6 +178,7 @@ This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×30
 | | Rotary Encoder Pin B | `GPIO 4` | Rotary navigation |
 | | Confirm Button | `GPIO 5` | **Short press**: Immediate weather refresh |
 | | Rotary Encoder Pin A | `GPIO 6` | Rotary navigation |
+| **Battery (ADC)** | Battery voltage (`bat_adc_pin`) | `GPIO 8` | Measured via `1/2` voltage divider (`multiply: 2.0`) |
 
 ### 4. 🚀 One-Click Quick Install (Web Flasher)
 Flash the firmware directly from your desktop browser (**Chrome** or **Edge**) with zero compilation required:
@@ -189,6 +202,17 @@ The firmware is optimized for battery operation using **Deep Sleep**, while also
   1. In **Home Assistant**, go to *Settings > Devices & services > Helpers > + Create Helper > Toggle*.
   2. Name it **`ota_mod_crow`** (entity ID: `input_boolean.ota_mod_crow`).
   3. Turn this toggle **ON** before waking the device (using the **Menu** button): the station will stay awake and online indefinitely, periodically refreshing weather data according to your configured *Durée de veille*. Turn the toggle back **OFF** to put it back to sleep immediately.
+
+#### Battery level wiring (`GPIO 8`)
+
+Battery percentage uses a `1/2` voltage divider (`multiply: 2.0`) wired to `GPIO 8` (`bat_adc_pin`) via the 10-pin side header.
+
+| Battery wiring diagram | 10-pin connector pinout |
+| :---: | :---: |
+| ![Battery wiring diagram](docs/schema_alim.jpg) | ![10-pin connector](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg) |
+
+* **Full-resolution files:** [Power & divider diagram](docs/schema_alim.jpg) • [10-pin connector](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg)
+* **Calibration:** Adjust the `multiply` filter with a multimeter on a fully charged LiPo (~4.18 V) and keep the `GPIO 8` ADC input strictly below 3.3 V.
 
 ### 5. ⚙️ Manual Setup (ESPHome Compile)
 
