@@ -410,6 +410,7 @@ sensor:
     name: "Tension batterie"
     entity_category: diagnostic
     attenuation: 12db
+    samples: 10
     update_interval: 60s
     filters:
       - multiply: 2.0   # Pont diviseur 1/2 typique ; à calibrer au multimètre
