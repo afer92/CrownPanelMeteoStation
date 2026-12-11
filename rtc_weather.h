@@ -3,6 +3,8 @@
 
 struct RtcWeatherCache {
   bool valid;
+  bool bat_valid;      // <-- Ajout : indique si une tension RTC existe déjà
+  float bat_voltage;   // <-- Ajout : dernière tension filtrée mémorisée
   float cur_temp, cur_feels_like, cur_wind, cur_precip;
   int cur_code, cur_humidity, cur_pressure, cur_wind_deg;
   bool cur_is_night;
