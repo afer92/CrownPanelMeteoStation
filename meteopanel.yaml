@@ -22,7 +22,10 @@ esphome:
     - priority: 800
       then:
         - switch.turn_on: epd_power
-        - delay: 500ms
+        - delay: 200ms
+        - component.update: battery_voltage
+        - component.update: battery_level
+        - delay: 300ms
         - lambda: |-
             auto cause = esp_sleep_get_wakeup_cause();
             id(woke_by_button) = (cause == ESP_SLEEP_WAKEUP_EXT0 || cause == ESP_SLEEP_WAKEUP_EXT1);
@@ -75,7 +78,6 @@ esphome:
     then:
       - switch.turn_off: epd_power
       - wifi.disable:
-
 
 external_components:
   - source: github://ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2@main
@@ -410,10 +412,23 @@ sensor:
     name: "Tension batterie"
     entity_category: diagnostic
     attenuation: 12db
-    samples: 10
+    samples: 20
     update_interval: 60s
     filters:
-      - multiply: 2.0   # Pont diviseur 1/2 typique ; à calibrer au multimètre
+      - multiply: 2.0
+      - lambda: |-
+          if (isnan(x) || x < 2.5f) return x;
+          if (!rtc_weather.bat_valid) {
+            rtc_weather.bat_voltage = x;
+            rtc_weather.bat_valid = true;
+          } else if (x - rtc_weather.bat_voltage > 0.12f) {
+            // Saut positif franc (> 0.12V) = branchement du chargeur : mise à jour immédiate
+            rtc_weather.bat_voltage = x;
+          } else {
+            // Lissage exponentiel : absorbe les micro-chutes liées à l'activité radio/écran
+            rtc_weather.bat_voltage = (rtc_weather.bat_voltage * 0.75f) + (x * 0.25f);
+          }
+          return rtc_weather.bat_voltage;
 
   - platform: template
     id: battery_level
@@ -1028,8 +1043,8 @@ script:
       - globals.set:
           id: awake_minutes_counter
           value: "0"
-      - component.update: battery_voltage
-      - component.update: battery_level
+      # - component.update: battery_voltage
+      # - component.update: battery_level
       - wait_until:
           condition:
             and:
