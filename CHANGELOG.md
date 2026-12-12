@@ -10,6 +10,19 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ---
 
+## [v1.2.11] - 2026-12-12
+
+### Improvements
+- **Persistent RTC battery smoothing (`rtc_weather.h`)**: retained filtered battery voltage (`bat_voltage`, `bat_valid`) across *Deep Sleep* cycles using a monotonic downward filter (`-0.02 V` max drop per cycle) with instant charger detection (`> +0.08 V` jump), completely eliminating percentage oscillations and false rebounds.
+- **Extended nighttime sleep (`120 min`)**: automatically extends the wake-up interval to **2 hours** between `00:00` and `06:30` to maximize LiPo battery autonomy (~20–25 days on a `3000 mAh` cell), while preserving instant manual wake-up via the **Menu** button.
+- **Reduced post-update awake window**: lowered the pre-sleep delay from `6 s` to `2.5 s` after weather updates, cutting active Wi-Fi time in half per cycle while still completing the full e-Paper refresh.
+- **Updated documentation (`README.md`)**: documented RTC voltage filtering and day/night sleep scheduling (in both French and English).
+
+### Fixes
+- **Idle boot ADC sampling (`on_boot`)**: moved battery voltage sampling (`samples: 30`) to the very start of boot (`priority: 800`), **before** powering on the e-Paper display (`epd_power`) or connecting to Wi-Fi, and set battery sensors to `update_interval: never` to prevent voltage sags during radio/display peaks.
+
+---
+
 ## [v1.2.10] - 2026-12-10
 
 ### Improvements
@@ -213,7 +226,8 @@ This release introduces **Deep Sleep** support to enable standalone battery-powe
 
 ---
 
-[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.10...HEAD
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.11...HEAD
+[v1.2.11]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.10...v1.2.11
 [v1.2.10]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.9...v1.2.10
 [v1.2.9]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.8...v1.2.9
 [v1.2.8]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.7...v1.2.8
