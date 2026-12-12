@@ -92,6 +92,12 @@ Le firmware est optimisé pour fonctionner sur batterie en **veille profonde (`D
 Le pourcentage s'appuie sur un pont diviseur `1/2` (`multiply: 2.0`) relié à `GPIO 8` (`bat_adc_pin`) via le connecteur d'extension latéral `2×10`. Afin d'éliminer les chutes de tension liées aux pics de consommation du Wi-Fi et du rafraîchissement e-Paper :
 * **Mesure au repos (`on_boot`) :** L'échantillonnage ADC (`30` échantillons) est exécuté dès le démarrage, **avant** la mise sous tension de l'écran (`epd_power`) et la connexion Wi-Fi.
 * **Lissage persistant en mémoire RTC (`rtc_weather.h`) :** La dernière tension filtrée est conservée durant le *Deep Sleep* (`RTC_DATA_ATTR`). Un filtre monotone décroissant plafonne chaque variation à `-0,02 V` par cycle pour absorber le bruit thermique de l'ADC, tout en réagissant instantanément lors du branchement d'un chargeur (saut `> +0,08 V`).
+* **Résultat mesuré (`v1.2.11`) :** Élimination des oscillations de 5 à 8 % (observées jusqu'au `11/12` 20h) au profit d'une courbe régulière et strictement décroissante (`~7–8 % / jour` sur une cellule `3000 mAh`).
+
+| Évolution du niveau de batterie avant et après filtrage RTC |
+| :---: |
+| ![Stabilisation batterie RTC](docs/battery_stabilization.png) |
+
 
 | Schéma de câblage batterie | Brochage du connecteur `2×10` |
 | :---: | :---: |
@@ -239,6 +245,11 @@ The firmware is optimized for battery operation using **Deep Sleep**, delivering
 The battery percentage relies on a `1/2` voltage divider (`multiply: 2.0`) wired to `GPIO 8` (`bat_adc_pin`) via the side `2×10` expansion header. To eliminate voltage sags caused by Wi-Fi and e-Paper refresh spikes:
 * **Idle Boot Measurement (`on_boot`):** ADC sampling (`30` samples) runs at the very beginning of boot, **before** powering on the display (`epd_power`) or connecting to Wi-Fi.
 * **Persistent RTC Smoothing (`rtc_weather.h`):** The last filtered voltage is retained across *Deep Sleep* cycles (`RTC_DATA_ATTR`). A monotonic downward filter caps each drop at `-0.02 V` per cycle to absorb ADC thermal noise while reacting immediately when a charger is plugged in (`> +0.08 V` jump).
+* **Measured Result (`v1.2.11`):** Eliminated 5–8% sawtooth oscillations (visible up to `11/12` 20:00) in favor of a smooth, strictly downward curve (`~7–8% / day` on a `3000 mAh` cell).
+
+| Battery Level Curve Before and After RTC Filtering |
+| :---: |
+| ![RTC Battery Stabilization](docs/battery_stabilization.png) |
 
 | Battery Wiring Diagram | `2×10` Header Pinout |
 | :---: | :---: |
