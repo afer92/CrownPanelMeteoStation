@@ -218,7 +218,7 @@ This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×30
 ### 4. 🚀 One-Click Quick Install (Web Flasher)
 Flash the firmware directly from your browser (**Chrome** or **Edge**) with no compilation required:
 
-👉 **[Open the Web Installer (ESP Web Tools)](https://github.io)**
+👉 **[Open the Web Installer (ESP Web Tools)](https://afer92.github.io/CrownPanelMeteoStation/)**
 
 1. Connect your **CrowPanel 4.2"** via USB-C and click **Install Firmware (USB)**.
 2. Configure your Wi-Fi network directly through the USB prompt (*Improv Serial*) or via the **`CrowPanel Fallback`** access point (password: `crowpanel123`, page `http://192.168.4.1`).
