@@ -21,11 +21,11 @@ esphome:
   on_boot:
     - priority: 800
       then:
-        - switch.turn_on: epd_power
-        - delay: 200ms
+        - delay: 100ms
         - component.update: battery_voltage
         - component.update: battery_level
-        - delay: 300ms
+        - switch.turn_on: epd_power
+        - delay: 400ms
         - lambda: |-
             auto cause = esp_sleep_get_wakeup_cause();
             id(woke_by_button) = (cause == ESP_SLEEP_WAKEUP_EXT0 || cause == ESP_SLEEP_WAKEUP_EXT1);
@@ -34,6 +34,7 @@ esphome:
               lambda: 'return id(woke_by_button);'
             then:
               - script.execute: sleep_after_idle
+
     - priority: -100
       then:
         - lambda: |-
@@ -412,21 +413,23 @@ sensor:
     name: "Tension batterie"
     entity_category: diagnostic
     attenuation: 12db
-    samples: 20
-    update_interval: 60s
+    samples: 30
+    update_interval: never
     filters:
-      - multiply: 2.0
+      - multiply: 2.0   # Pont diviseur 1/2 typique ; à calibrer au multimètre
       - lambda: |-
           if (isnan(x) || x < 2.5f) return x;
           if (!rtc_weather.bat_valid) {
             rtc_weather.bat_voltage = x;
             rtc_weather.bat_valid = true;
-          } else if (x - rtc_weather.bat_voltage > 0.12f) {
-            // Saut positif franc (> 0.12V) = branchement du chargeur : mise à jour immédiate
+          } else if (x - rtc_weather.bat_voltage > 0.08f) {
+            // Saut positif > 0.08V = chargeur branché : mise à jour immédiate
             rtc_weather.bat_voltage = x;
-          } else {
-            // Lissage exponentiel : absorbe les micro-chutes liées à l'activité radio/écran
-            rtc_weather.bat_voltage = (rtc_weather.bat_voltage * 0.75f) + (x * 0.25f);
+          } else if (x < rtc_weather.bat_voltage) {
+            // Descente uniquement : plafonne la chute à -0.02V par cycle
+            float diff = x - rtc_weather.bat_voltage;
+            if (diff < -0.02f) diff = -0.02f;
+            rtc_weather.bat_voltage += diff * 0.4f;
           }
           return rtc_weather.bat_voltage;
 
@@ -437,7 +440,7 @@ sensor:
     state_class: measurement
     unit_of_measurement: "%"
     accuracy_decimals: 0
-    update_interval: 60s
+    update_interval: never
     lambda: |-
       float v = id(battery_voltage).state;
       if (isnan(v)) return {};
@@ -1199,7 +1202,7 @@ script:
                           lambda: 'return id(woke_by_button);'
                         then:
                           - script.execute: sleep_after_idle
-                    - delay: 6s
+                    - delay: 2.5s
                     - if:
                         condition:
                           and:
@@ -1211,8 +1214,13 @@ script:
                               sleep_duration: !lambda |-
                                 uint64_t mins = (uint64_t)id(cfg_sleep_duration).state;
                                 if (mins < 1) mins = 30;
+                                auto t = id(sntp_time).now();
+                                if (t.is_valid() && (t.hour < 6 || (t.hour == 6 && t.minute < 30))) {
+                                  mins = 120;
+                                }
                                 ESP_LOGI("sleep", "Mise en veille pour %llu minutes", mins);
                                 return mins * 60ULL * 1000ULL;
+
           else:
             - logger.log: "WiFi non connecte, mise en veille..."
             - if:
@@ -1226,6 +1234,10 @@ script:
                       sleep_duration: !lambda |-
                         uint64_t mins = (uint64_t)id(cfg_sleep_duration).state;
                         if (mins < 1) mins = 30;
+                        auto t = id(sntp_time).now();
+                        if (t.is_valid() && (t.hour < 6 || (t.hour == 6 && t.minute < 30))) {
+                          mins = 120;
+                        }
                         ESP_LOGI("sleep", "Mise en veille pour %llu minutes", mins);
                         return mins * 60ULL * 1000ULL;
 
