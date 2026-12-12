@@ -77,17 +77,21 @@ Flashez le firmware directement depuis votre navigateur (**Chrome** ou **Edge**)
 
 ### 🔋 Mode Batterie & Maintenance (Deep Sleep)
 
-Le firmware est optimisé pour fonctionner sur batterie en **veille profonde (`Deep Sleep`)**, tout en restant utilisable en continu sur secteur :
-* **Cycle automatique configurable :** Par défaut, la station se réveille toutes les **30 minutes**, récupère la météo, rafraîchit l'écran e-Paper puis coupe son alimentation (`~8 à 12 s` d'activité). Cet intervalle est réglable de **5 à 240 minutes** directement depuis Home Assistant via le curseur **Durée de veille**.
-* **Réveil manuel :** Appuyez sur le **bouton Menu (`GPIO 2`)** pour réveiller l'écran et forcer une mise à jour immédiate.
+Le firmware est optimisé pour fonctionner sur batterie en **veille profonde (`Deep Sleep`)**, offrant **~20 à 25 jours d'autonomie** sur une cellule LiPo `3000 mAh`, tout en restant utilisable en continu sur secteur :
+* **Cycle automatique jour / nuit :**
+  * **Journée (`06h30` – `00h00`) :** La station se réveille toutes les **30 minutes** (réglable de **5 à 240 minutes** via le curseur *Durée de veille* dans Home Assistant), récupère la météo, rafraîchit l'écran e-Paper puis coupe son alimentation (`~5 à 8 s` d'activité).
+  * **Nuit (`00h00` – `06h30`) :** Passage automatique en veille prolongée de **120 minutes** (2 heures) pour maximiser l'autonomie sans réveils inutiles.
+* **Réveil manuel :** Appuyez sur le **bouton Menu (`GPIO 2`)** à tout moment (de jour comme de nuit) pour réveiller l'écran et forcer une mise à jour immédiate.
 * **Maintenir l'écran éveillé (Mises à jour OTA / Utilisation sur secteur) :**
   1. Dans **Home Assistant**, allez dans *Paramètres > Appareils et services > Entrées > + Créer une entrée > Interrupteur*.
   2. Nommez-le **`ota_mod_crow`** (identifiant : `input_boolean.ota_mod_crow`).
   3. Activez cet interrupteur sur **ON** avant de réveiller l'appareil (via le bouton **Menu**) : la station restera connectée indéfiniment et actualisera automatiquement la météo selon la *Durée de veille* configurée. Repassez-le sur **OFF** pour qu'elle se rendorme immédiatement.
 
-#### Mesure du niveau de batterie (`GPIO 8`)
+#### Mesure stabilisée du niveau de batterie (`GPIO 8` & Mémoire RTC)
 
-Le pourcentage s'appuie sur un pont diviseur `1/2` (`multiply: 2.0`) relié à `GPIO 8` (`bat_adc_pin`) via le connecteur d'extension latéral `2×10`.
+Le pourcentage s'appuie sur un pont diviseur `1/2` (`multiply: 2.0`) relié à `GPIO 8` (`bat_adc_pin`) via le connecteur d'extension latéral `2×10`. Afin d'éliminer les chutes de tension liées aux pics de consommation du Wi-Fi et du rafraîchissement e-Paper :
+* **Mesure au repos (`on_boot`) :** L'échantillonnage ADC (`30` échantillons) est exécuté dès le démarrage, **avant** la mise sous tension de l'écran (`epd_power`) et la connexion Wi-Fi.
+* **Lissage persistant en mémoire RTC (`rtc_weather.h`) :** La dernière tension filtrée est conservée durant le *Deep Sleep* (`RTC_DATA_ATTR`). Un filtre monotone décroissant plafonne chaque variation à `-0,02 V` par cycle pour absorber le bruit thermique de l'ADC, tout en réagissant instantanément lors du branchement d'un chargeur (saut `> +0,08 V`).
 
 | Schéma de câblage batterie | Brochage du connecteur `2×10` |
 | :---: | :---: |
@@ -206,49 +210,53 @@ This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×30
 | **Battery (ADC)** | Battery voltage (`bat_adc_pin`) | `GPIO 8` | Measured via `1/2` voltage divider (`multiply: 2.0`) |
 
 ### 4. 🚀 One-Click Quick Install (Web Flasher)
-Flash the firmware directly from your desktop browser (**Chrome** or **Edge**) with zero compilation required:
+Flash the firmware directly from your browser (**Chrome** or **Edge**) with no compilation required:
 
-👉 **[Open Web Installer (ESP Web Tools)](https://afer92.github.io/CrownPanelMeteoStation/)**
+👉 **[Open the Web Installer (ESP Web Tools)](https://github.io)**
 
-1. Connect your **CrowPanel 4.2"** via USB-C and click **Installer le firmware (USB)**.
-2. Set up your Wi-Fi network directly in the USB dialog (*Improv Serial*) or via the **`CrowPanel Fallback`** hotspot (password: `crowpanel123`, page `http://192.168.4.1`).
-3. Add the device to **Home Assistant** (*Settings > Devices & services > ESPHome*) using the default API encryption key:
+1. Connect your **CrowPanel 4.2"** via USB-C and click **Install Firmware (USB)**.
+2. Configure your Wi-Fi network directly through the USB prompt (*Improv Serial*) or via the **`CrowPanel Fallback`** access point (password: `crowpanel123`, page `http://192.168.4.1`).
+3. Add the device in **Home Assistant** (*Settings > Devices & services > ESPHome*) using the default API encryption key:
    ```text
    MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
    ```
-4. Enter your **City Name**, **OpenWeatherMap API Key**, **Latitude**, **Longitude**, select your **Display Language** (`Français` / `English`), and optionally adjust the **Durée de veille** (Sleep Duration) in the device's *Configuration* section.
+4. Enter your **City Name**, **OpenWeatherMap API Key**, **Latitude**, **Longitude**, select the **Display Language** (`Français` / `English`), and adjust the **Sleep Duration** if needed under the device's *Configuration* section.
 
 ### 🔋 Battery Mode & Maintenance (Deep Sleep)
 
-The firmware is optimized for battery operation using **Deep Sleep**, while also supporting continuous mains-powered operation:
-* **Configurable Automatic Cycle:** By default, the station wakes up every **30 minutes**, fetches weather data, refreshes the e-Paper display, and powers down (`~8–12s` active time). This interval can be adjusted from **5 to 240 minutes** directly in Home Assistant using the **Durée de veille** slider.
-* **Manual Wakeup:** Press the **Menu button (`GPIO 2`)** to wake the screen and trigger an immediate weather refresh.
-* **Keep Awake for OTA Updates / Mains Operation:**
+The firmware is optimized for battery operation using **Deep Sleep**, delivering **~20–25 days of battery life** on a `3000 mAh` LiPo cell, while remaining fully usable continuously on mains power:
+* **Automatic Day / Night Schedule:**
+  * **Daytime (`06:30` – `00:00`):** The station wakes up every **30 minutes** (adjustable from **5 to 240 minutes** via the *Sleep Duration* slider in Home Assistant), fetches weather data, refreshes the e-Paper display, and cuts power (`~5–8 s` active window).
+  * **Nighttime (`00:00` – `06:30`):** Automatically switches to an extended **120-minute** (2-hour) sleep interval to maximize battery life without unnecessary wake-ups.
+* **Manual Wake-Up:** Press the **Menu button (`GPIO 2`)** at any time (day or night) to wake the screen and trigger an immediate update.
+* **Keep Awake Mode (OTA Updates / Mains Power):**
   1. In **Home Assistant**, go to *Settings > Devices & services > Helpers > + Create Helper > Toggle*.
   2. Name it **`ota_mod_crow`** (entity ID: `input_boolean.ota_mod_crow`).
-  3. Turn this toggle **ON** before waking the device (using the **Menu** button): the station will stay awake and online indefinitely, periodically refreshing weather data according to your configured *Durée de veille*. Turn the toggle back **OFF** to put it back to sleep immediately.
+  3. Turn this toggle **ON** before waking the device (via the **Menu** button): the station will stay connected indefinitely and refresh weather data automatically according to the configured *Sleep Duration*. Turn it back **OFF** to put it back to sleep immediately.
 
-#### Battery level wiring (`GPIO 8`)
+#### Stabilized Battery Level Measurement (`GPIO 8` & RTC Memory)
 
-Battery percentage uses a `1/2` voltage divider (`multiply: 2.0`) wired to `GPIO 8` (`bat_adc_pin`) via the `2×10` side expansion header.
+The battery percentage relies on a `1/2` voltage divider (`multiply: 2.0`) wired to `GPIO 8` (`bat_adc_pin`) via the side `2×10` expansion header. To eliminate voltage sags caused by Wi-Fi and e-Paper refresh spikes:
+* **Idle Boot Measurement (`on_boot`):** ADC sampling (`30` samples) runs at the very beginning of boot, **before** powering on the display (`epd_power`) or connecting to Wi-Fi.
+* **Persistent RTC Smoothing (`rtc_weather.h`):** The last filtered voltage is retained across *Deep Sleep* cycles (`RTC_DATA_ATTR`). A monotonic downward filter caps each drop at `-0.02 V` per cycle to absorb ADC thermal noise while reacting immediately when a charger is plugged in (`> +0.08 V` jump).
 
-| Battery wiring diagram | `2×10` connector pinout |
+| Battery Wiring Diagram | `2×10` Header Pinout |
 | :---: | :---: |
-| ![Battery wiring diagram](docs/schema_alim.jpg) | ![10-pin connector](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg) |
+| ![Battery Wiring Diagram](docs/schema_alim.jpg) | ![10-Pin Expansion Header](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg) |
 
-* **Full-resolution files:** [Power & divider diagram](docs/schema_alim.jpg) • [`2×10` connector](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg)
-* **`1/2` Voltage divider resistor options (at 4.2 V):**
+* **High-resolution files:** [Power Schematic](docs/schema_alim.jpg) • [`2×10` Header Pinout](docs/hardware_overview_of_4.2_inch_ESP32_HMI_E-paper_Display.jpg)
+* **Voltage Divider `1/2` Resistor Selection (at 4.2 V):**
 
-| Resistors (`R1` / `R2`) | Standby leakage current | Monthly drain | Capacitor (`GPIO 8` – `GND`) | Recommendation |
+| Resistors (`R1` / `R2`) | Standby Leakage Current | Monthly Loss | Capacitor (`GPIO 8` – `GND`) | Recommendation |
 | :--- | :---: | :---: | :---: | :--- |
-| `100 kΩ` + `100 kΩ` (`1%`) | `~21 µA` | `~15 mAh` | Optional (`100 nF` recommended) | Easy to wire, but avoidable continuous drain |
-| **`470 kΩ` + `470 kΩ` (`1%`)** | **`~4.5 µA`** | **`~3.2 mAh`** | **`100 nF` (`0.1 µF`) required** | **Best choice**: optimal balance of battery life & accuracy |
-| `1 MΩ` + `1 MΩ` (`1%`) | `~2.1 µA` | `~1.5 mAh` | `100 nF` (`0.1 µF`) mandatory | Lowest drain, but more sensitive to PCB humidity |
+| `100 kΩ` + `100 kΩ` (`1 %`) | `~21 µA` | `~15 mAh` | Optional (`100 nF` recommended) | Simple, but avoidable continuous drain |
+| **`470 kΩ` + `470 kΩ` (`1 %`)** | **`~4.5 µA`** | **`~3.2 mAh`** | **`100 nF` (`0.1 µF`) required** | **Ideal choice**: best balance of battery life & accuracy |
+| `1 MΩ` + `1 MΩ` (`1 %`) | `~2.1 µA` | `~1.5 mAh` | `100 nF` (`0.1 µF`) mandatory | Minimal leakage, but more sensitive to PCB humidity |
 
-* **Recommended components:**
-  * **2× `470 kΩ` resistors (`1%` tolerance)**: limits permanent standby leakage current to **~4.5 µA** (~3.2 mAh/month).
-  * **1× `100 nF` (0.1 µF) ceramic capacitor** between `GPIO 8` and `GND`: required with high-value resistors to stabilize the ADC input during sampling.
-* **Safety & Calibration:** Keep the `GPIO 8` input strictly below **3.3 V**. Calibrate the `multiply` filter with a multimeter on a charged LiPo (~4.18 V): `multiply = 2.0 × (V_multimeter / V_ESPHome)`.
+* **Recommended Components:**
+  * **2 × `470 kΩ` resistors (`1 %` tolerance):** Limits permanent standby current leakage to **~4.5 µA** (~3.2 mAh/month).
+  * **1 × `100 nF` (0.1 µF) ceramic capacitor** between `GPIO 8` and `GND`: Essential with high-value resistors to stabilize ADC sampling.
+* **Safety & Calibration:** Never exceed **3.3 V** on `GPIO 8`. Calibrate the `multiply` factor using a multimeter on a charged LiPo cell (~4.18 V) with: `multiply = 2.0 × (V_multimeter / V_ESPHome)`.
 
 ##### `2×10` Expansion Header Pinout (20 pins)
 
