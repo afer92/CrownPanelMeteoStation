@@ -10,6 +10,21 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---
 
+## [v1.2.12] - 2026-12-14
+
+### Nouveautés & Améliorations
+- **Protection batterie à deux seuils (`enter_smart_sleep` & `on_boot`)** :
+  - **Batterie faible (`< 3,60 V`)** : passage automatique de la durée de veille profonde à **6 heures (`360 min`)** pour préserver l'autonomie restante.
+  - **Batterie critique (`< 3,50 V`)** : affichage de l'indicateur d'alerte `!` dès le démarrage (`priority: -100`), coupure propre de l'écran e-Paper et du Wi-Fi, puis entrée en **veille profonde illimitée** (minuterie RTC désactivée) jusqu'à un appui sur le bouton **Menu** ou une recharge.
+- **Affichage de la date en pied de page (`top_layer`)** : ajout de la date courte localisée (`Lun 14/12` en français, `Mon 12/14` en anglais) entre le pourcentage de batterie et l'heure de dernière mise à jour (`Upd HH:MM`).
+- **Documentation mise à jour (`README.md`)** : ajout des seuils de protection batterie (`< 3,60 V` / `< 3,50 V`) et correction du lien Web Flasher dans la section anglaise.
+
+### Corrections
+- **Rafraîchissement de l'écran e-Paper (`fetch_weather`)** : ajustement du délai avant mise en veille de `2,5 s` à `4 s` afin de garantir que LVGL et le contrôleur `crowpanel_epaper` terminent toujours le cycle complet de rafraîchissement (`~1,05 s`) avant la coupure d'alimentation (`epd_power`).
+- **Workflow GitHub Actions (`ci.yml`)** : nettoyage des caractères `/` dans `GITHUB_REF_NAME` (`VERSION=${VERSION//\//-}`) pour corriger l'échec de copie des binaires (`4/merge`) lors des builds de Pull Requests.
+
+---
+
 ## [v1.2.11] - 2026-12-12
 
 ### Améliorations
@@ -226,7 +241,8 @@ Cette mise à jour introduit le mode **Deep Sleep (veille profonde)** afin de re
 
 ---
 
-[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.11...HEAD
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.12...HEAD
+[v1.2.12]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.11...v1.2.12
 [v1.2.11]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.10...v1.2.11
 [v1.2.10]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.9...v1.2.10
 [v1.2.9]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.8...v1.2.9
