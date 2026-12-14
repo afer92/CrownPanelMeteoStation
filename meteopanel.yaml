@@ -416,7 +416,7 @@ sensor:
     samples: 30
     update_interval: never
     filters:
-      - multiply: 2.0   # Pont diviseur 1/2 typique ; à calibrer au multimètre
+      - multiply: 2.06   # Pont diviseur 1/2 typique ; à calibrer au multimètre
       - lambda: |-
           if (isnan(x) || x < 2.5f) return x;
           if (!rtc_weather.bat_valid) {
