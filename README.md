@@ -78,9 +78,11 @@ Flashez le firmware directement depuis votre navigateur (**Chrome** ou **Edge**)
 ### 🔋 Mode Batterie & Maintenance (Deep Sleep)
 
 Le firmware est optimisé pour fonctionner sur batterie en **veille profonde (`Deep Sleep`)**, offrant **~20 à 25 jours d'autonomie** sur une cellule LiPo `3000 mAh`, tout en restant utilisable en continu sur secteur :
-* **Cycle automatique jour / nuit :**
-  * **Journée (`06h30` – `00h00`) :** La station se réveille toutes les **30 minutes** (réglable de **5 à 240 minutes** via le curseur *Durée de veille* dans Home Assistant), récupère la météo, rafraîchit l'écran e-Paper puis coupe son alimentation (`~5 à 8 s` d'activité).
-  * **Nuit (`00h00` – `06h30`) :** Passage automatique en veille prolongée de **120 minutes** (2 heures) pour maximiser l'autonomie sans réveils inutiles.
+* **Cycle automatique jour / nuit & protection batterie faible :**
+  * **Journée (`06h30` – `00h00`, tension `≥ 3,60 V`) :** La station se réveille toutes les **30 minutes** (réglable de **5 à 240 minutes** via le curseur *Durée de veille* dans Home Assistant), récupère la météo, rafraîchit l'écran e-Paper puis coupe son alimentation (`~8 à 10 s` d'activité).
+  * **Nuit (`00h00` – `06h30`, tension `≥ 3,60 V`) :** Passage automatique en veille prolongée de **120 minutes** (2 heures) pour maximiser l'autonomie sans réveils inutiles.
+  * **Batterie faible (`< 3,60 V`) :** Passage automatique en mode économie extrême avec une veille de **360 minutes** (6 heures).
+  * **Batterie critique (`< 3,50 V`) :** Affichage de l'alerte `!` sur l'écran, coupure de l'alimentation écran/Wi-Fi et passage en **veille profonde illimitée** (minuterie RTC désactivée) afin d'éviter toute décharge profonde ; seul un appui sur le bouton **Menu** ou le branchement d'un chargeur réveille l'appareil.
 * **Réveil manuel :** Appuyez sur le **bouton Menu (`GPIO 2`)** à tout moment (de jour comme de nuit) pour réveiller l'écran et forcer une mise à jour immédiate.
 * **Maintenir l'écran éveillé (Mises à jour OTA / Utilisation sur secteur) :**
   1. Dans **Home Assistant**, allez dans *Paramètres > Appareils et services > Entrées > + Créer une entrée > Interrupteur*.
@@ -231,9 +233,11 @@ Flash the firmware directly from your browser (**Chrome** or **Edge**) with no c
 ### 🔋 Battery Mode & Maintenance (Deep Sleep)
 
 The firmware is optimized for battery operation using **Deep Sleep**, delivering **~20–25 days of battery life** on a `3000 mAh` LiPo cell, while remaining fully usable continuously on mains power:
-* **Automatic Day / Night Schedule:**
-  * **Daytime (`06:30` – `00:00`):** The station wakes up every **30 minutes** (adjustable from **5 to 240 minutes** via the *Sleep Duration* slider in Home Assistant), fetches weather data, refreshes the e-Paper display, and cuts power (`~5–8 s` active window).
-  * **Nighttime (`00:00` – `06:30`):** Automatically switches to an extended **120-minute** (2-hour) sleep interval to maximize battery life without unnecessary wake-ups.
+* **Automatic Day / Night Schedule & Low-Battery Protection:**
+  * **Daytime (`06:30` – `00:00`, voltage `≥ 3.60 V`):** The station wakes up every **30 minutes** (adjustable from **5 to 240 minutes** via the *Sleep Duration* slider in Home Assistant), fetches weather data, refreshes the e-Paper display, and cuts power (`~8–10 s` active window).
+  * **Nighttime (`00:00` – `06:30`, voltage `≥ 3.60 V`):** Automatically switches to an extended **120-minute** (2-hour) sleep interval to maximize battery life without unnecessary wake-ups.
+  * **Low Battery (`< 3.60 V`):** Automatically enters extreme power-saving mode with a **360-minute** (6-hour) deep sleep interval.
+  * **Critical Battery (`< 3.50 V`):** Displays the `!` warning indicator, cuts display/Wi-Fi power, and enters **indefinite deep sleep** (RTC timer wakeup disabled) to protect the LiPo cell from over-discharge; only pressing the **Menu** button or plugging in a charger will wake the device.
 * **Manual Wake-Up:** Press the **Menu button (`GPIO 2`)** at any time (day or night) to wake the screen and trigger an immediate update.
 * **Keep Awake Mode (OTA Updates / Mains Power):**
   1. In **Home Assistant**, go to *Settings > Devices & services > Helpers > + Create Helper > Toggle*.
