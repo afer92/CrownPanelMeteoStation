@@ -64,6 +64,7 @@ jobs:
           mkdir -p release_assets
           BIN_DIR=$(find .esphome/build -name "firmware.factory.bin" -exec dirname {} \; | head -n 1)
           VERSION=${GITHUB_REF_NAME:-main}
+          VERSION=${VERSION//\//-}
           cp "${BIN_DIR}/firmware.factory.bin" "release_assets/crowpanel_epaper-${VERSION}-factory.bin"
           cp "${BIN_DIR}/firmware.ota.bin" "release_assets/crowpanel_epaper-${VERSION}-ota.bin"
 
@@ -79,7 +80,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           mkdir -p _site
-          export VERSION=${GITHUB_REF_NAME:-main}
+          VERSION=${GITHUB_REF_NAME:-main}
+          export VERSION=${VERSION//\//-}
           cp "release_assets/crowpanel_epaper-${VERSION}-factory.bin" _site/firmware.factory.bin
 
           python3 -c '
