@@ -75,19 +75,6 @@ esphome:
               lambda: 'return id(weather_valid);'
             then:
               - script.execute: update_ui
-        - if:
-            condition:
-              lambda: |-
-                float v = id(battery_voltage).state;
-                return (!isnan(v) && v >= 2.5f && v < 3.50f);
-            then:
-              - logger.log: "Batterie critique (< 3.50V) -> Affichage alerte et veille illimitee"
-              - globals.set:
-                  id: bat_low_active
-                  value: "true"
-              - script.execute: update_ui
-              - delay: 2.5s
-              - script.execute: enter_smart_sleep
   on_shutdown:
     then:
       - switch.turn_off: epd_power
@@ -810,15 +797,6 @@ lvgl:
                 border_width: 0
                 radius: 0
                 scrollbar_mode: "OFF"
-      # Date du jour (entre le pourcentage batterie et Upd HH:MM)
-      - label:
-          id: lbl_footer_date
-          align: BOTTOM_LEFT
-          x: 255
-          y: -2
-          text_font: font_small
-          text_color: 0x000000
-          text: ""
       - obj:
           align: BOTTOM_MID
           x: -2
@@ -1224,14 +1202,25 @@ script:
                           lambda: 'return id(woke_by_button);'
                         then:
                           - script.execute: sleep_after_idle
-                    - delay: 4s
+                    - delay: 2.5s
                     - if:
                         condition:
                           and:
                             - binary_sensor.is_off: prevent_deep_sleep
                             - lambda: 'return !id(woke_by_button);'
                         then:
-                          - script.execute: enter_smart_sleep
+                          - deep_sleep.enter:
+                              id: deep_sleep_control
+                              sleep_duration: !lambda |-
+                                uint64_t mins = (uint64_t)id(cfg_sleep_duration).state;
+                                if (mins < 1) mins = 30;
+                                auto t = id(sntp_time).now();
+                                if (t.is_valid() && (t.hour < 6 || (t.hour == 6 && t.minute < 30))) {
+                                  mins = 120;
+                                }
+                                ESP_LOGI("sleep", "Mise en veille pour %llu minutes", mins);
+                                return mins * 60ULL * 1000ULL;
+
           else:
             - logger.log: "WiFi non connecte, mise en veille..."
             - if:
@@ -1269,21 +1258,10 @@ script:
             return "\U000F0590";
           };
 
-          const char* days_fr[7] = {"Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"};
-          const char* days_en[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-          const char** days = is_en ? days_en : days_fr;
-
           auto t = id(sntp_time).now();
           char time_buf[16] = "--:--";
-          char date_buf[20] = "";
-
           if (t.is_valid()) {
             snprintf(time_buf, sizeof(time_buf), "%02d:%02d", t.hour, t.minute);
-            if (is_en) {
-              snprintf(date_buf, sizeof(date_buf), "%s %02d/%02d", days[t.day_of_week - 1], t.month, t.day_of_month);
-            } else {
-              snprintf(date_buf, sizeof(date_buf), "%s %02d/%02d", days[t.day_of_week - 1], t.day_of_month, t.month);
-            }
           } else if (id(last_update_hour) >= 0) {
             snprintf(time_buf, sizeof(time_buf), "%02d:%02d", id(last_update_hour), id(last_update_min));
           }
@@ -1291,7 +1269,6 @@ script:
           // Mise à jour Barre Supérieure & Pieds de page selon la langue
           lv_label_set_text(id(lbl_topbar_city), id(cfg_city_name).state.c_str());
           lv_label_set_text(id(lbl_topbar_time), time_buf);
-          lv_label_set_text(id(lbl_footer_date), date_buf);
 
           lv_label_set_text(id(lbl_footer_12), is_en ? "View 12h (step 3h)" : "Vue 12h (pas 3h)");
           lv_label_set_text(id(lbl_footer_4), is_en ? "View 4h (step 1h)" : "Vue 4h (pas 1h)");
@@ -1388,6 +1365,10 @@ script:
           lv_obj_t* fc4_p[4] = {id(lbl_fc4_pop_0), id(lbl_fc4_pop_1), id(lbl_fc4_pop_2), id(lbl_fc4_pop_3)};
 
           // Mise à jour colonnes 4j
+          const char* days_fr[7] = {"Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"};
+          const char* days_en[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+          const char** days = is_en ? days_en : days_fr;
+
           lv_obj_t* fcd_d[4] = {id(lbl_d0_day), id(lbl_d1_day), id(lbl_d2_day), id(lbl_d3_day)};
           lv_obj_t* fcd_i[4] = {id(lbl_d0_icon), id(lbl_d1_icon), id(lbl_d2_icon), id(lbl_d3_icon)};
           lv_obj_t* fcd_tmp[4] = {id(lbl_d0_temp), id(lbl_d1_temp), id(lbl_d2_temp), id(lbl_d3_temp)};
@@ -1458,41 +1439,16 @@ script:
             - lvgl.widget.hide: lbl_cur_precip
 
   - id: sleep_after_idle
-    mode: restart
+    mode: restart   # Chaque appel remet le compteur à zéro
     then:
       - delay: 25s
       - if:
           condition:
             binary_sensor.is_off: prevent_deep_sleep
           then:
-            - script.execute: enter_smart_sleep
-
-  - id: enter_smart_sleep
-    then:
-      - if:
-          condition:
-            lambda: |-
-              float v = id(battery_voltage).state;
-              return (!isnan(v) && v >= 2.5f && v < 3.50f);
-          then:
-            - logger.log: "Batterie critique (< 3.50V) : veille profonde illimitee"
-            - switch.turn_off: epd_power
-            - wifi.disable:
-            - delay: 100ms
-            - lambda: |-
-                esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_TIMER);
-                esp_deep_sleep_start();
-      - deep_sleep.enter:
-          id: deep_sleep_control
-          sleep_duration: !lambda |-
-            uint64_t mins = (uint64_t)id(cfg_sleep_duration).state;
-            if (mins < 1) mins = 30;
-            float v = id(battery_voltage).state;
-            auto t = id(sntp_time).now();
-            if (!isnan(v) && v >= 2.5f && v < 3.60f) {
-              mins = 360; // Veille de 6h si batterie < 3.60V
-            } else if (t.is_valid() && (t.hour < 6 || (t.hour == 6 && t.minute < 30))) {
-              mins = 120; // Veille de 2h la nuit (00h00 - 06h30)
-            }
-            ESP_LOGI("sleep", "Mise en veille pour %llu minutes (Bat: %.2fV)", mins, v);
-            return mins * 60ULL * 1000ULL;
+            - deep_sleep.enter:
+                id: deep_sleep_control
+                sleep_duration: !lambda |-
+                  uint64_t mins = (uint64_t)id(cfg_sleep_duration).state;
+                  if (mins < 1) mins = 30;
+                  return mins * 60ULL * 1000ULL;
