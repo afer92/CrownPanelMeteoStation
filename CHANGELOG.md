@@ -10,6 +10,34 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ---
 
+## [v1.2.12] - 2026-12-14
+
+### New Features & Improvements
+- **Two-Stage Low-Battery Protection (`enter_smart_sleep` & `on_boot`)**:
+  - **Low battery (`< 3.60 V`)**: automatically extends deep sleep duration to **6 hours (`360 min`)** to preserve remaining charge.
+  - **Critical battery (`< 3.50 V`)**: triggers the `!` warning indicator after LVGL initialization (`priority: -100`), powers off the e-Paper display and Wi-Fi, and enters **indefinite deep sleep** (disabling RTC timer wakeup) until a manual **Menu** button press or recharge.
+- **Localized Date in Footer (`top_layer`)**: added short localized date display (`Lun 14/12` in French, `Mon 12/14` in English) between the battery percentage and the `Upd HH:MM` timestamp.
+- **Updated Documentation (`README.md`)**: documented the two-stage battery protection thresholds (`< 3.60 V` / `< 3.50 V`) and fixed the Web Flasher URL in the English section.
+
+### Fixes
+- **E-Paper Display Refresh Reliability (`fetch_weather`)**: adjusted pre-sleep delay from `2.5 s` to `4 s` so LVGL and the `crowpanel_epaper` controller always finish the physical full refresh cycle (`~1.05 s`) before `on_shutdown` cuts `epd_power`.
+- **GitHub Actions CI (`ci.yml`)**: sanitized `/` characters in `GITHUB_REF_NAME` (`VERSION=${VERSION//\//-}`) to fix binary copy failures (`4/merge`) on Pull Request builds.
+
+---
+
+## [v1.2.11] - 2026-12-12
+
+### Improvements
+- **Persistent RTC battery smoothing (`rtc_weather.h`)**: retained filtered battery voltage (`bat_voltage`, `bat_valid`) across *Deep Sleep* cycles using a monotonic downward filter (`-0.02 V` max drop per cycle) with instant charger detection (`> +0.08 V` jump), completely eliminating percentage oscillations and false rebounds.
+- **Extended nighttime sleep (`120 min`)**: automatically extends the wake-up interval to **2 hours** between `00:00` and `06:30` to maximize LiPo battery autonomy (~20–25 days on a `3000 mAh` cell), while preserving instant manual wake-up via the **Menu** button.
+- **Reduced post-update awake window**: lowered the pre-sleep delay from `6 s` to `2.5 s` after weather updates, cutting active Wi-Fi time in half per cycle while still completing the full e-Paper refresh.
+- **Updated documentation (`README.md`)**: documented RTC voltage filtering and day/night sleep scheduling (in both French and English).
+
+### Fixes
+- **Idle boot ADC sampling (`on_boot`)**: moved battery voltage sampling (`samples: 30`) to the very start of boot (`priority: 800`), **before** powering on the e-Paper display (`epd_power`) or connecting to Wi-Fi, and set battery sensors to `update_interval: never` to prevent voltage sags during radio/display peaks.
+
+---
+
 ## [v1.2.10] - 2026-12-10
 
 ### Improvements
@@ -213,7 +241,9 @@ This release introduces **Deep Sleep** support to enable standalone battery-powe
 
 ---
 
-[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.10...HEAD
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.12...HEAD
+[v1.2.12]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.11...v1.2.12
+[v1.2.11]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.10...v1.2.11
 [v1.2.10]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.9...v1.2.10
 [v1.2.9]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.8...v1.2.9
 [v1.2.8]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.7...v1.2.8
