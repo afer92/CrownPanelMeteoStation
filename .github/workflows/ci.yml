@@ -99,8 +99,8 @@ jobs:
           versions = []
 
           # Récupère les releases publiées via l'API GitHub (évite tout blocage CORS côté navigateur)
-          api_domain = "https://api.github.com/"
-          url = api_domain + repo + "/releases?per_page=10"
+          api_domain = "https://api.github.com"
+          url = f"{api_domain}/repos/{repo}/releases?per_page=10"
           req = urllib.request.Request(url, headers={
               "Authorization": f"Bearer {token}",
               "Accept": "application/vnd.github+json"
