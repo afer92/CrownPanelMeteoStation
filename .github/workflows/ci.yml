@@ -265,3 +265,50 @@ jobs:
           <body>
             <div class="card">
               <h1>🌦 CrownPanel Meteo Station</h1>
+              <p>Installation USB sur CrowPanel ESP32-S3 4.2"</p>
+              <div class="version-box">
+                <label for="ver"><strong>Version :</strong></label>
+                <select id="ver"></select>
+              </div>
+              <esp-web-install-button id="btn" manifest="manifest.json">
+                <button slot="activate">🔌 Installer le firmware (USB)</button>
+                <span slot="unsupported">⚠ Utilisez Chrome ou Edge sur ordinateur.</span>
+              </esp-web-install-button>
+              <div class="steps">
+                <ol>
+                  <li>Connectez le Wi-Fi <em>CrowPanel Fallback</em> (<code>crowpanel123</code>).</li>
+                  <li>Ajoutez l'appareil dans <strong>Home Assistant</strong>.</li>
+                  <li>Configurez votre ville, clé OWM, latitude et longitude.</li>
+                </ol>
+              </div>
+            </div>
+            <script>
+              const s = document.getElementById('ver'), b = document.getElementById('btn');
+              fetch('versions.json').then(r => r.json()).then(list => {
+                list.forEach(v => s.add(new Option(v.label, v.manifest)));
+                if (list.length) b.setAttribute('manifest', list[0].manifest);
+              });
+              s.addEventListener('change', () => b.setAttribute('manifest', s.value));
+            </script>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
