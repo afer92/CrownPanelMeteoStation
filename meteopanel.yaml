@@ -285,6 +285,23 @@ number:
     initial_value: 30
     optimistic: true
     restore_value: true
+  - platform: template
+    name: "Coefficient calibration batterie"
+    id: cfg_bat_multiplier
+    icon: "mdi:tune-vertical"
+    entity_category: config
+    mode: box
+    min_value: 1.500
+    max_value: 2.500
+    step: 0.001
+    initial_value: 2.055
+    optimistic: true
+    restore_value: true
+    on_value:
+      then:
+        - lambda: 'rtc_weather.bat_valid = false;'
+        - component.update: battery_voltage
+        - component.update: battery_level
 
 text:
   - platform: template
@@ -429,8 +446,11 @@ sensor:
     samples: 30
     update_interval: never
     filters:
-      - multiply: 2.06   # Pont diviseur 1/2 typique ; à calibrer au multimètre
       - lambda: |-
+          float mult = id(cfg_bat_multiplier).state;
+          if (isnan(mult) || mult <= 0.0f) mult = 2.055f;
+          x = x * mult;
+
           if (isnan(x) || x < 2.5f) return x;
           if (!rtc_weather.bat_valid) {
             rtc_weather.bat_voltage = x;
@@ -452,7 +472,7 @@ sensor:
     device_class: battery
     state_class: measurement
     unit_of_measurement: "%"
-    accuracy_decimals: 0
+    accuracy_decimals: 1
     update_interval: never
     lambda: |-
       float v = id(battery_voltage).state;
@@ -622,7 +642,6 @@ lvgl:
       border_width: 0
       pad_all: 0
       pad_row: 2
-      scrollbar_mode: "OFF"
 
   encoders:
     - sensor: knob
@@ -862,6 +881,7 @@ lvgl:
             x: 0
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -877,6 +897,7 @@ lvgl:
             x: 101
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -892,6 +913,7 @@ lvgl:
             x: 201
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -907,6 +929,7 @@ lvgl:
             x: 301
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -932,6 +955,7 @@ lvgl:
             x: 0
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -947,6 +971,7 @@ lvgl:
             x: 101
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -962,6 +987,7 @@ lvgl:
             x: 201
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -977,6 +1003,7 @@ lvgl:
             x: 301
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -1002,6 +1029,7 @@ lvgl:
             x: 0
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -1017,6 +1045,7 @@ lvgl:
             x: 101
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -1032,6 +1061,7 @@ lvgl:
             x: 201
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -1047,6 +1077,7 @@ lvgl:
             x: 301
             y: 170
             styles: style_col
+            scrollbar_mode: "OFF"
             layout:
               type: FLEX
               flex_flow: COLUMN
@@ -1224,7 +1255,7 @@ script:
                           lambda: 'return id(woke_by_button);'
                         then:
                           - script.execute: sleep_after_idle
-                    - delay: 4s
+                    - delay: 6s
                     - if:
                         condition:
                           and:
