@@ -36,9 +36,11 @@ Ce projet permet de transformer un écran **Elecrow CrowPanel ESP32-S3 E-Paper 4
   * **Vue 4h** : Prévisions horaires détaillées (`+1h`, `+2h`, `+3h`, `+4h`) avec probabilité et cumul de précipitations (`mm`).
   * **Vue 4j** : Tendances sur 4 jours (`J+1` à `J+4`) avec températures min/max, probabilité et cumul journalier de précipitations (`mm`).
 * **Météo actuelle complète (`top_layer` commun)** :
+  * Barre supérieure affichant le nom de la ville, le **numéro de version du firmware** (`v1.3.0`) et l'heure actuelle.
   * Icône météo dynamique (jour/nuit), température actuelle, **température ressentie** (`Ressenti` / `Feels`) et débit de précipitations actuel (`mm/h`) affiché automatiquement en cas de pluie ou de neige.
   * Vitesse du vent (`km/h`) accompagnée d'une **boussole vectorielle dynamique** indiquant la direction du vent, taux d'humidité (`%`) et **pression atmosphérique** (`hPa`).
-* **Interface bilingue (Français / English)** : Basculement à la volée depuis Home Assistant (jours de la semaine, titres et pieds de page).
+  * Pied de page complet avec vue active, jauge graphique et pourcentage de batterie, **date courte localisée** (`Sam 26/12` / `Sat 12/26`) et heure de dernière mise à jour (`Upd HH:MM`).
+* **Interface bilingue (Français / English)** : Basculement à la volée depuis Home Assistant (jours de la semaine, format de date, titres et pieds de page).
 * **Gestion intelligente de l'énergie (`deep_sleep`)** :
   * Réveil périodique configurable (5 à 240 minutes) pour maximiser l'autonomie sur batterie.
   * Mode maintenance OTA pilotable depuis Home Assistant (`input_boolean.ota_mod_crow`) pour bloquer la mise en veille lors des mises à jour.
@@ -82,7 +84,7 @@ Le firmware est optimisé pour fonctionner sur batterie en **veille profonde (`D
   * **Journée (`06h30` – `00h00`, tension `≥ 3,60 V`) :** La station se réveille toutes les **30 minutes** (réglable de **5 à 240 minutes** via le curseur *Durée de veille* dans Home Assistant), récupère la météo, rafraîchit l'écran e-Paper puis coupe son alimentation (`~8 à 10 s` d'activité).
   * **Nuit (`00h00` – `06h30`, tension `≥ 3,60 V`) :** Passage automatique en veille prolongée de **120 minutes** (2 heures) pour maximiser l'autonomie sans réveils inutiles.
   * **Batterie faible (`< 3,60 V`) :** Passage automatique en mode économie extrême avec une veille de **360 minutes** (6 heures).
-  * **Batterie critique (`< 3,50 V`) :** Affichage de l'alerte `!` sur l'écran, coupure de l'alimentation écran/Wi-Fi et passage en **veille profonde illimitée** (minuterie RTC désactivée) afin d'éviter toute décharge profonde ; seul un appui sur le bouton **Menu** ou le branchement d'un chargeur réveille l'appareil.
+  * **Batterie critique (`< 3,50 V`) :** Affichage de l'alerte `!` sur l'écran, coupure de l'alimentation écran/Wi-Fi et passage en **veille profonde prolongée (`45 jours`)** afin d'éviter toute décharge profonde ; seul un appui sur le bouton **Menu** ou le branchement d'un chargeur réveille l'appareil.
 * **Réveil manuel :** Appuyez sur le **bouton Menu (`GPIO 2`)** à tout moment (de jour comme de nuit) pour réveiller l'écran et forcer une mise à jour immédiate.
 * **Maintenir l'écran éveillé (Mises à jour OTA / Utilisation sur secteur) :**
   1. Dans **Home Assistant**, allez dans *Paramètres > Appareils et services > Entrées > + Créer une entrée > Interrupteur*.
@@ -93,7 +95,7 @@ Le firmware est optimisé pour fonctionner sur batterie en **veille profonde (`D
 
 Le pourcentage s'appuie sur un pont diviseur `1/2` (`multiply: 2.0`) relié à `GPIO 8` (`bat_adc_pin`) via le connecteur d'extension latéral `2×10`. Afin d'éliminer les chutes de tension liées aux pics de consommation du Wi-Fi et du rafraîchissement e-Paper :
 * **Mesure au repos (`on_boot`) :** L'échantillonnage ADC (`30` échantillons) est exécuté dès le démarrage, **avant** la mise sous tension de l'écran (`epd_power`) et la connexion Wi-Fi.
-* **Lissage persistant en mémoire RTC (`rtc_weather.h`) :** La dernière tension filtrée est conservée durant le *Deep Sleep* (`RTC_DATA_ATTR`). Un filtre monotone décroissant plafonne chaque variation à `-0,02 V` par cycle pour absorber le bruit thermique de l'ADC, tout en réagissant instantanément lors du branchement d'un chargeur (saut `> +0,08 V`).
+* **Lissage persistant en mémoire RTC (`rtc_weather.h`) :** La dernière tension filtrée est conservée durant le *Deep Sleep* (`RTC_DATA_ATTR`). Un filtre monotone décroissant plafonne chaque variation à `-0,02 V` par cycle pour absorber le bruit thermique de l'ADC, tout en réagissant instantanément lors du branchement d'un chargeur (saut `> +0,25 V`).
 * **Résultat mesuré (`v1.2.11`) :** Élimination des oscillations de 5 à 8 % (observées jusqu'au `11/12` 20h) au profit d'une courbe régulière et strictement décroissante (`~7–8 % / jour` sur une cellule `3000 mAh`).
 
 | Évolution du niveau de batterie avant et après filtrage RTC |
@@ -191,9 +193,11 @@ This project turns an **Elecrow CrowPanel ESP32-S3 4.2" E-Paper display (400×30
   * **4h View**: Hourly detailed forecast (`+1h`, `+2h`, `+3h`, `+4h`) with precipitation probability and volume (`mm`).
   * **4d View**: 4-day outlook (`D+1` to `D+4`) with min/max temperatures, precipitation probability, and daily volume (`mm`).
 * **Comprehensive Current Weather (`top_layer`)**:
+  * Top bar displaying the city name, **firmware version** (`v1.3.0`), and current time.
   * Dynamic day/night weather icon, current temperature, **feels-like temperature** (`Ressenti` / `Feels`), and current precipitation rate (`mm/h`) automatically shown during rain or snow.
   * Wind speed (`km/h`) paired with a **dynamic vector compass** showing wind direction, humidity (`%`), and **atmospheric pressure** (`hPa`).
-* **Bilingual UI (French / English)**: Switch dynamically from Home Assistant (weekday names, headers, and footer labels).
+  * Detailed footer with active view label, graphical battery gauge and percentage, **localized short date** (`Sam 26/12` / `Sat 12/26`), and last update timestamp (`Upd HH:MM`).
+* **Bilingual UI (French / English)**: Switch dynamically from Home Assistant (weekday names, date format, headers, and footer labels).
 * **Smart Power Management (`deep_sleep`)**:
   * Configurable wake-up interval (5 to 240 minutes) to maximize battery life.
   * OTA maintenance mode controlled from Home Assistant (`input_boolean.ota_mod_crow`) to prevent sleep during firmware updates.
@@ -237,7 +241,7 @@ The firmware is optimized for battery operation using **Deep Sleep**, delivering
   * **Daytime (`06:30` – `00:00`, voltage `≥ 3.60 V`):** The station wakes up every **30 minutes** (adjustable from **5 to 240 minutes** via the *Sleep Duration* slider in Home Assistant), fetches weather data, refreshes the e-Paper display, and cuts power (`~8–10 s` active window).
   * **Nighttime (`00:00` – `06:30`, voltage `≥ 3.60 V`):** Automatically switches to an extended **120-minute** (2-hour) sleep interval to maximize battery life without unnecessary wake-ups.
   * **Low Battery (`< 3.60 V`):** Automatically enters extreme power-saving mode with a **360-minute** (6-hour) deep sleep interval.
-  * **Critical Battery (`< 3.50 V`):** Displays the `!` warning indicator, cuts display/Wi-Fi power, and enters **indefinite deep sleep** (RTC timer wakeup disabled) to protect the LiPo cell from over-discharge; only pressing the **Menu** button or plugging in a charger will wake the device.
+  * **Critical Battery (`< 3.50 V`):** Displays the `!` warning indicator, cuts display/Wi-Fi power, and enters **extended deep sleep (`45 days`)** to protect the LiPo cell from over-discharge; only pressing the **Menu** button or plugging in a charger will wake the device.
 * **Manual Wake-Up:** Press the **Menu button (`GPIO 2`)** at any time (day or night) to wake the screen and trigger an immediate update.
 * **Keep Awake Mode (OTA Updates / Mains Power):**
   1. In **Home Assistant**, go to *Settings > Devices & services > Helpers > + Create Helper > Toggle*.
@@ -248,7 +252,7 @@ The firmware is optimized for battery operation using **Deep Sleep**, delivering
 
 The battery percentage relies on a `1/2` voltage divider (`multiply: 2.0`) wired to `GPIO 8` (`bat_adc_pin`) via the side `2×10` expansion header. To eliminate voltage sags caused by Wi-Fi and e-Paper refresh spikes:
 * **Idle Boot Measurement (`on_boot`):** ADC sampling (`30` samples) runs at the very beginning of boot, **before** powering on the display (`epd_power`) or connecting to Wi-Fi.
-* **Persistent RTC Smoothing (`rtc_weather.h`):** The last filtered voltage is retained across *Deep Sleep* cycles (`RTC_DATA_ATTR`). A monotonic downward filter caps each drop at `-0.02 V` per cycle to absorb ADC thermal noise while reacting immediately when a charger is plugged in (`> +0.08 V` jump).
+* **Persistent RTC Smoothing (`rtc_weather.h`):** The last filtered voltage is retained across *Deep Sleep* cycles (`RTC_DATA_ATTR`). A monotonic downward filter caps each drop at `-0.02 V` per cycle to absorb ADC thermal noise while reacting immediately when a charger is plugged in (`> +0.25 V` jump).
 * **Measured Result (`v1.2.11`):** Eliminated 5–8% sawtooth oscillations (visible up to `11/12` 20:00) in favor of a smooth, strictly downward curve (`~7–8% / day` on a `3000 mAh` cell).
 
 | Battery Level Curve Before and After RTC Filtering |
