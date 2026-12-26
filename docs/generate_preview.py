@@ -26,7 +26,7 @@ for name, url in FONTS.items():
         urllib.request.urlretrieve(url, dest)
     paths[name] = dest
 
-# Chargement des tailles exactes définies dans meteopanel.yaml
+# Chargement des tailles exactes définies dans CrownPanelMeteoStation.yaml
 font_title = ImageFont.truetype(paths["roboto_bold"], 20)
 font_body = ImageFont.truetype(paths["roboto_med"], 18)
 font_feels = ImageFont.truetype(paths["roboto_med"], 15)
@@ -52,6 +52,7 @@ ICON_PRESSURE = "\U000F029A"
 W, H = 400, 300
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
+FW_VERSION = "v1.3.0"
 
 
 def draw_wind_compass(draw, x, y, wind_deg):
@@ -112,11 +113,13 @@ def render_screen(
     title_left,
     feels_text,
     footer_left,
+    footer_date,
     columns,
     wind_deg=225,
     cur_icon=ICON_PARTLY_CLOUDY,
     cur_precip=0.0,
     bat_pct=75,
+    fw_version=FW_VERSION,
 ):
     img = Image.new("RGB", (W, H), WHITE)
     draw = ImageDraw.Draw(img)
@@ -124,7 +127,9 @@ def render_screen(
     # --- BARRE SUPÉRIEURE (y=0..36) ---
     draw.rectangle([0, 0, W, 36], fill=BLACK)
     draw.text((10, 18), title_left, font=font_title, fill=WHITE, anchor="lm")
-    draw.text((W - 10, 18), "13:35", font=font_title, fill=WHITE, anchor="rm")
+    # Version discrète alignée à droite juste avant l'heure
+    draw.text((328, 18), fw_version, font=font_small, fill=WHITE, anchor="rm")
+    draw.text((W - 8, 18), "13:35", font=font_title, fill=WHITE, anchor="rm")
 
     # --- MÉTÉO ACTUELLE (top_layer) ---
     draw.text((16, 56), cur_icon, font=icon_big, fill=BLACK)
@@ -169,12 +174,12 @@ def render_screen(
     # --- PIED DE PAGE ---
     draw.text((8, H - 2), footer_left, font=font_small, fill=BLACK, anchor="lb")
     draw_battery_gauge(draw, bat_pct)
+    draw.text((255, H - 2), footer_date, font=font_small, fill=BLACK, anchor="lb")
     draw.text((W - 8, H - 2), "Upd 13:35", font=font_small, fill=BLACK, anchor="rb")
 
     output_path = os.path.join("docs", filename)
     img.save(output_path, "JPEG", quality=95)
     print(f"Aperçu généré avec succès : {output_path}")
-
 
 # 3. Définition des 6 vues (3 en Français + 3 en Anglais)
 pages = [
@@ -183,6 +188,7 @@ pages = [
         "title_left": "Bordeaux",
         "feels_text": "Ressenti 9°",
         "footer_left": "Vue 12h (pas 3h)",
+        "footer_date": "Sam 26/12",
         "wind_deg": 225,
         "cur_icon": ICON_PARTLY_CLOUDY,
         "cur_precip": 0.0,
@@ -196,9 +202,10 @@ pages = [
     },
     {
         "filename": "screen_4h.jpg",
-        "title_left": "Bordeaux (4h)",
+        "title_left": "Bordeaux",
         "feels_text": "Ressenti 9°",
         "footer_left": "Vue 4h (pas 1h)",
+        "footer_date": "Sam 26/12",
         "wind_deg": 225,
         "cur_icon": ICON_PARTLY_CLOUDY,
         "cur_precip": 0.0,
@@ -212,18 +219,19 @@ pages = [
     },
     {
         "filename": "screen_4d.jpg",
-        "title_left": "Bordeaux (4j)",
+        "title_left": "Bordeaux",
         "feels_text": "Ressenti 9°",
         "footer_left": "Vue 4j (J+1..J+4)",
+        "footer_date": "Sam 26/12",
         "wind_deg": 225,
         "cur_icon": ICON_PARTLY_CLOUDY,
         "cur_precip": 0.0,
         "bat_pct": 15,
         "columns": [
-            {"top": "Sam", "icon": ICON_RAINY, "temp": "11/6°", "pop": "70%", "precip": 4.2},
-            {"top": "Dim", "icon": ICON_PARTLY_CLOUDY, "temp": "10/4°", "pop": "20%"},
-            {"top": "Lun", "icon": ICON_SUNNY, "temp": "12/5°", "pop": "0%"},
-            {"top": "Mar", "icon": ICON_CLOUDY, "temp": "9/3°", "pop": "30%"},
+            {"top": "Dim", "icon": ICON_RAINY, "temp": "11/6°", "pop": "70%", "precip": 4.2},
+            {"top": "Lun", "icon": ICON_PARTLY_CLOUDY, "temp": "10/4°", "pop": "20%"},
+            {"top": "Mar", "icon": ICON_SUNNY, "temp": "12/5°", "pop": "0%"},
+            {"top": "Mer", "icon": ICON_CLOUDY, "temp": "9/3°", "pop": "30%"},
         ],
     },
     {
@@ -231,6 +239,7 @@ pages = [
         "title_left": "London",
         "feels_text": "Feels 9°",
         "footer_left": "View 12h (step 3h)",
+        "footer_date": "Sat 12/26",
         "wind_deg": 270,
         "cur_icon": ICON_RAINY,
         "cur_precip": 1.2,
@@ -244,9 +253,10 @@ pages = [
     },
     {
         "filename": "screen_en_4h.jpg",
-        "title_left": "London (4h)",
+        "title_left": "London",
         "feels_text": "Feels 9°",
         "footer_left": "View 4h (step 1h)",
+        "footer_date": "Sat 12/26",
         "wind_deg": 270,
         "cur_icon": ICON_RAINY,
         "cur_precip": 1.2,
@@ -260,18 +270,19 @@ pages = [
     },
     {
         "filename": "screen_en_4d.jpg",
-        "title_left": "London (4d)",
+        "title_left": "London",
         "feels_text": "Feels 9°",
         "footer_left": "View 4d (D+1..D+4)",
+        "footer_date": "Sat 12/26",
         "wind_deg": 270,
         "cur_icon": ICON_RAINY,
         "cur_precip": 1.2,
         "bat_pct": 15,
         "columns": [
-            {"top": "Sat", "icon": ICON_RAINY, "temp": "11/6°", "pop": "70%", "precip": 4.2},
-            {"top": "Sun", "icon": ICON_PARTLY_CLOUDY, "temp": "10/4°", "pop": "20%"},
-            {"top": "Mon", "icon": ICON_SUNNY, "temp": "12/5°", "pop": "0%"},
-            {"top": "Tue", "icon": ICON_CLOUDY, "temp": "9/3°", "pop": "30%"},
+            {"top": "Sun", "icon": ICON_RAINY, "temp": "11/6°", "pop": "70%", "precip": 4.2},
+            {"top": "Mon", "icon": ICON_PARTLY_CLOUDY, "temp": "10/4°", "pop": "20%"},
+            {"top": "Tue", "icon": ICON_SUNNY, "temp": "12/5°", "pop": "0%"},
+            {"top": "Wed", "icon": ICON_CLOUDY, "temp": "9/3°", "pop": "30%"},
         ],
     },
 ]
@@ -283,6 +294,7 @@ if __name__ == "__main__":
             p["title_left"],
             p["feels_text"],
             p["footer_left"],
+            p["footer_date"],
             p["columns"],
             p["wind_deg"],
             p["cur_icon"],
