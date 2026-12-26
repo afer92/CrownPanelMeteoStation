@@ -10,6 +10,20 @@ All notable changes to **CrownPanelMeteoStation** are documented in this file.
 
 ---
 
+## [v1.3.0] - 2026-12-26
+
+### New Features & Improvements
+- **On-Screen Firmware Version (`v1.3.0`)**: added a global `fw_version` substitution linked to ESPHome project metadata (`project.version`) and displayed discreetly in the black top bar (`lbl_topbar_version`, right-aligned next to the clock).
+- **Unified Deep Sleep Helper (`try_auto_sleep`)**: consolidated repeated sleep-prevention checks (`prevent_deep_sleep` and `woke_by_button`) into a single helper script shared across all `fetch_weather` exit paths and `sleep_after_idle`.
+
+### Fixes
+- **E-Paper Refresh Synchronization (`lvgl` & `update_ui`)**: removed `on_draw_end: component.update: epd` (which triggered overlapping hardware refreshes while updating labels) in favor of an explicit synchronized refresh at the end of `update_ui` and on manual page navigation (`btn_menu` / `btn_back`).
+- **Queued UI Script Execution (`update_ui`)**: switched `update_ui` to `mode: queued` so concurrent boot updates (`on_boot` / `battery_level`) are never dropped.
+- **OneCall 3.0 HTTP Buffer (`fetch_weather`)**: increased `max_response_buffer_size` from `24,576` to `32,768` bytes to reliably capture full weather JSON payloads.
+- **ESPHome / ESP-IDF Compatibility (`update_ui` & `enter_smart_sleep`)**: updated LVGL font accessors to `->get_lv_font()` and capped critical-battery sleep duration at `45d` to prevent 32-bit integer overflow warnings.
+
+---
+
 ## [v1.2.12] - 2026-12-14
 
 ### New Features & Improvements
@@ -241,7 +255,8 @@ This release introduces **Deep Sleep** support to enable standalone battery-powe
 
 ---
 
-[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.12...HEAD
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.3.0...HEAD
+[v1.3.0]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.12...v1.3.0
 [v1.2.12]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.11...v1.2.12
 [v1.2.11]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.10...v1.2.11
 [v1.2.10]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.9...v1.2.10

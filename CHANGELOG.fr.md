@@ -10,6 +10,20 @@ Toutes les modifications notables apportées à **CrownPanelMeteoStation** sont 
 
 ---
 
+## [v1.3.0] - 2026-12-26
+
+### Nouveautés & Améliorations
+- **Affichage de la version du firmware (`v1.3.0`)** : ajout de la substitution globale `fw_version` liée aux métadonnées du projet ESPHome (`project.version`) et affichée discrètement dans la barre supérieure noire (`lbl_topbar_version`, alignée à droite juste avant l'horloge).
+- **Centralisation de la veille profonde (`try_auto_sleep`)** : factorisation des vérifications de maintien d'éveil (`prevent_deep_sleep` et `woke_by_button`) dans un script unique appelé sur toutes les branches de sortie de `fetch_weather` et `sleep_after_idle`.
+
+### Corrections
+- **Synchronisation du rafraîchissement e-Paper (`lvgl` & `update_ui`)** : suppression du déclencheur `on_draw_end: component.update: epd` (qui provoquait des rafraîchissements en rafale pendant la mise à jour des labels) au profit d'un rafraîchissement explicite synchronisé en fin de `update_ui` et lors des changements de page manuels (`btn_menu` / `btn_back`).
+- **Exécution en file d'attente de l'interface (`update_ui`)** : passage du script en `mode: queued` afin d'éviter la perte de mises à jour simultanées lors de l'initialisation (`on_boot` / `battery_level`).
+- **Réception météo OneCall 3.0 (`fetch_weather`)** : augmentation de `max_response_buffer_size` de `24 576` à `32 768` octets pour garantir l'intégrité des réponses JSON volumineuses.
+- **Compatibilité ESPHome / ESP-IDF (`update_ui` & `enter_smart_sleep`)** : correction des appels de polices LVGL (`->get_lv_font()`) et ajustement de la durée de veille critique à `45d` pour éliminer le dépassement de capacité 32 bits (`uint32_t`).
+
+---
+
 ## [v1.2.12] - 2026-12-14
 
 ### Nouveautés & Améliorations
@@ -241,7 +255,8 @@ Cette mise à jour introduit le mode **Deep Sleep (veille profonde)** afin de re
 
 ---
 
-[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.12...HEAD
+[Unreleased]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.3.0...HEAD
+[v1.3.0]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.12...v1.3.0
 [v1.2.12]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.11...v1.2.12
 [v1.2.11]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.10...v1.2.11
 [v1.2.10]: https://github.com/afer92/CrownPanelMeteoStation/compare/v1.2.9...v1.2.10
