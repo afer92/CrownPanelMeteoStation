@@ -2,7 +2,7 @@
 # Built with ESPHome, LVGL and OpenWeatherMap One Call 3.0
 
 substitutions:
-  fw_version: "v1.3.0"
+  fw_version: "v1.3.1"
   owm_api_key: !secret owm_api_key
   owm_lat: !secret owm_lat
   owm_lon: !secret owm_lon
@@ -16,10 +16,14 @@ substitutions:
 
 esphome:
   name: crowpanel_epaper
+  name_add_mac_suffix: true
   friendly_name: "CrowPanel E-Paper"
   project:
-    name: "custom.crowpanel_meteo"
+    name: "afer92.crowpanel_meteo"
     version: "${fw_version}"
+    sbom:
+      supplier: "afer92"
+      contact: "11302604+afer92@users.noreply.github.com"
   includes:
     - rtc_weather.h
   on_boot:
@@ -100,6 +104,11 @@ esphome:
     then:
       - switch.turn_off: epd_power
 
+# Permet aux utilisateurs d'importer le YAML dans leur tableau de bord ESPHome
+dashboard_import:
+  package_import_url: github://afer92/CrownPanelMeteoStation/meteopanel.yaml@main
+  import_full_config: false # false = importe juste un lien vers votre fichier (recommandé)
+        
 external_components:
   - source: github://ESPBoards/esphome-lvgl-crowpanel-epaper-5.79-4.2@main
 
